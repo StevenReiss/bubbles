@@ -2516,7 +2516,8 @@ private class FileData implements IBufferChangedListener {
          if (cnts.equals(ocnts)) return;
        }
       catch (JavaModelException e) {
-         BedrockPlugin.logE("Problem getting update information",e);
+         BedrockPlugin.logE("Problem getting update information for " +
+               file_name,e);
          return;
        }
    
