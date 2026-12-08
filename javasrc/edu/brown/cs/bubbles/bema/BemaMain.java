@@ -222,10 +222,10 @@ private void scanArgs(String [] args)
          else if (args[i].startsWith("-nou")) {                 // -noupdate
             auto_update = false;
           }
-         else if (args[i].startsWith("-f")) {                   // -force
+         else if (args[i].startsWith("-force")) {                   // -force
             force_setup = true;
           }
-         else if (args[i].startsWith("-F")) {                   // -FORCEUPDATE
+         else if (args[i].startsWith("-FORCE")) {                   // -FORCEUPDATE
             force_update = true;
           }
          else if (args[i].startsWith("-course") && i+1 < ln) {  // -course <course>

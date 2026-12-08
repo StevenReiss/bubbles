@@ -106,7 +106,7 @@ private void ensureRunning()
    String ws = system_properties.getProperty(BOARD_PROP_WORKSPACE);
    
    File wd = new File(bs.getDefaultWorkspace());
-   File logf = new File(wd,"batt.log");
+   File logf = new File(wd,"foam.log");
    logf.delete();
    
    File jarfile = getFoamBinary();
@@ -144,13 +144,15 @@ private void ensureRunning()
       args.add(IvyExecQuery.getJavaPath());
       args.add("-cp");
       args.add(xcp);
-      args.add("edu.brown.cs.bubbles.foam.fide.FideSystem");
+      args.add("edu.brown.cs.foam.fide.FideSystem");
       args.add("-m");
       args.add(bs.getMintName());
       if (ws != null) {
          args.add("-w");
          args.add(ws);
        }
+      args.add("-L");
+      args.add(logf.getPath());
       
       if (bp.getBoolean("Foam.server.debug")) {
          args.add("-D");

@@ -1494,8 +1494,7 @@ public boolean doSetup()
    boolean needsetup = force_setup;
    switch (board_language) {
       case FOAM :
-         // needsetup |= !checkFoam();
-         // fall through
+         break;
       case JAVA :
          needsetup |= !checkEclipse();
          needsetup |= !checkEclipsePlugin();
@@ -1540,6 +1539,7 @@ public boolean doSetup()
             BoardLog.logE("BOARD","BUBBLES: Setup aborted by workspace dialog");
             System.exit(1);
           }
+         ask_workspace = false;
          if (has_changed || wd.hasChanged() || create_workspace) {
             if (create_workspace) {
                createWorkspace();
@@ -1571,6 +1571,7 @@ public boolean doSetup()
 
    switch (board_language) {
       case FOAM :
+         break;
       case JAVA :
          boolean needupdate = force_setup | update_setup;
          needupdate |= !checkDates();
@@ -3251,6 +3252,7 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
    
       switch (board_language) {
          case FOAM :
+            break;
          case JAVA :
             baseide_field = pnl.addFileField("Eclipse Installation Directory",
                   baseide_directory,
@@ -3359,8 +3361,7 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
    
       switch (board_language) {
          case FOAM :
-            // check that foam exists
-            // fall through
+             break;
          case JAVA :
             if (checkEclipse() && baseide_button != null) {
                baseide_button.setEnabled(false);
