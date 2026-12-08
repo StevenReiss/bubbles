@@ -1089,6 +1089,7 @@ BaleIndenter getIndenter()
       switch (getLanguage()) {
          case JAVA :
          case JAVA_IDEA :
+         case FOAM :
          default :
             our_indenter = new BaleIndenterJava(this);
             break;

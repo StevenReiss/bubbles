@@ -80,7 +80,9 @@ enum BoardLanguage {
    DART("dart","Dart",".dartbubbles","dartbub","dartbase","-dart",null,false,
          ".dart.","dartbubbles.jar","Dart Workspace"),
    TS("ts","TypeScript/JavaScript",".tybbles","tybbles","tsbase","-ts",null,false,
-         ".ts.js.","tsbubbles.jar","TS/JS Workspace");
+         ".ts.js.","tsbubbles.jar","TS/JS Workspace"),
+   FOAM("foam","Foam",".foam",".bubbles","foam","-foam",null,false,
+         ".java","bubbles.jar","Foam Project");
 
    private String language_name;
    private String language_title;

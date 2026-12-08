@@ -1615,6 +1615,7 @@ String getEvaluationString(BumpStackFrame frm,BumpRunValue rv,String id)
    switch (bl) {
       case JAVA :
       case JAVA_IDEA :
+      case FOAM :
       default :
          return getEvaluationStringJava(frm,rv,id);
       case JS :

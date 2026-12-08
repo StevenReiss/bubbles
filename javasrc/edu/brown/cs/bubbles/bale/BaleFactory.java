@@ -187,6 +187,7 @@ public static void setup()
    BudaRoot.registerMenuButton("Admin.Admin.Import Java Formats",new FormatImporter());
    switch (BoardSetup.getSetup().getLanguage()) {
       case JAVA :
+      case FOAM :
          BudaRoot.registerMenuButton("Admin.Admin.Import Formats from Project",new ProjectFormatImporter());
          break;
       default :

@@ -81,6 +81,7 @@ static BaleTokenizer create(String text,BaleTokenState start,BoardLanguage bl)
       case JAVA :
       case JAVA_IDEA :
       case DART :
+      case FOAM :
          return new DefaultTokenizer(text,start,bl);
       case JS :
          return new JSTokenizer(text,start,bl);

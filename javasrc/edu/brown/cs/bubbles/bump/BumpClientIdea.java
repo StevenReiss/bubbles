@@ -79,8 +79,6 @@ BumpClientIdea()
 /*                                                                              */
 /********************************************************************************/
 
-
-
 @Override public String getName()               { return "Idea"; }
 
 @Override public String getServerName()         { return "BUBJET"; }

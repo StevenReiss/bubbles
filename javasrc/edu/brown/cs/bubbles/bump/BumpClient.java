@@ -139,6 +139,9 @@ public static synchronized BumpClient getBump()
        }
       // choose client based on language
       switch (bl) {
+         case FOAM :
+            default_client = new BumpClientFoam();
+            break;
          case JAVA :
             default_client = new BumpClientEclipse();
             break;

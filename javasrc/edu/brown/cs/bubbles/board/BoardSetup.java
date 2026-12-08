@@ -737,6 +737,7 @@ public static File getBubblesPluginDirectory()
    File pdir = null;
 
    switch (bs.board_language) {
+      case FOAM :
       case JAVA :
          File f1 = new File(wsd,".metadata");
          File f2 = new File(f1,".plugins");
@@ -1407,6 +1408,12 @@ public void doInstall()
       if (!checkEclipse()) baseide_directory = null;
       if (baseide_directory != null) saveProperties();
     }
+   if (baseide_directory == null && board_language == BoardLanguage.FOAM) {
+      baseide_directory = System.getProperty("edu.brown.cs.bubbles.eclipse");
+      if (baseide_directory == null) baseide_directory = System.getenv("BUBBLES_ECLIPSE");
+      if (!checkEclipse()) baseide_directory = null;
+      if (baseide_directory != null) saveProperties();
+    }
    else if (board_language == BoardLanguage.JAVA_IDEA) {
       baseide_directory = System.getProperty("edu.brown.cs.bubbles.idea");
       if (baseide_directory == null) baseide_directory = System.getenv("BUBBLES_IDEA");
@@ -1462,6 +1469,7 @@ public boolean doSetup()
    switch (board_language) {
       case JAVA :
       case JAVA_IDEA :
+      case FOAM :
          thru &= baseide_directory != null;
          break;
       default :
@@ -1485,6 +1493,9 @@ public boolean doSetup()
 
    boolean needsetup = force_setup;
    switch (board_language) {
+      case FOAM :
+         // needsetup |= !checkFoam();
+         // fall through
       case JAVA :
          needsetup |= !checkEclipse();
          needsetup |= !checkEclipsePlugin();
@@ -1559,6 +1570,7 @@ public boolean doSetup()
    checkKeyDefs();
 
    switch (board_language) {
+      case FOAM :
       case JAVA :
          boolean needupdate = force_setup | update_setup;
          needupdate |= !checkDates();
@@ -1826,6 +1838,9 @@ private void setupPaths()
 private boolean checkBaseIde()
 {
    switch (board_language) {
+      case FOAM :
+         // checkFoam
+         // fall through
       case JAVA :
          return checkEclipse();
       case JAVA_IDEA :
@@ -2527,6 +2542,10 @@ private boolean checkWorkspaceDirectory(File wsd,boolean create)
    if (!wsd.exists() || !wsd.isDirectory()) return false;
 
    switch (board_language) {
+      case FOAM :
+         // check valid foam workspace
+         // check valid eclipse workspace
+         break;
       case JAVA :
          File df = new File(wsd,BOARD_ECLIPSE_WS_DATA);
          if (!df.exists() || !df.canRead()) return false;
@@ -2861,6 +2880,7 @@ private File getPluginDirectory()
 private static File getIdePluginDirectory(File edf)
 {
    switch (BoardSetup.getSetup().getLanguage()) {
+      case FOAM :
       case JAVA :
          return getEclipsePluginDirectory(edf);
       case JAVA_IDEA :
@@ -3219,17 +3239,18 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
       bubbles_field = null;
       baseide_button = null;
       SwingGridPanel pnl = new SwingGridPanel();
-
+   
    // BoardColors.setColors(pnl,"Buda.Bubbles.Color");
       BoardColors.setColors(pnl,new Color(211,232,248));
       pnl.setOpaque(true);
-
+   
       pnl.beginLayout();
       pnl.addBannerLabel("Bubbles Environment Setup");
-
+   
       pnl.addSeparator();
-
+   
       switch (board_language) {
+         case FOAM :
          case JAVA :
             baseide_field = pnl.addFileField("Eclipse Installation Directory",
                   baseide_directory,
@@ -3261,13 +3282,13 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
          default :
             break;
        }
-
+   
       bubbles_warning = new JLabel("Warning!");
       bubbles_warning.setToolTipText("Not a valid Code Bubbles installation directory");
       bubbles_warning.setForeground(WARNING_COLOR);
-
+   
       pnl.addSeparator();
-
+   
       if (!install_jar) {
          bubbles_field = pnl.addFileField("Bubbles Installation Directory",install_path,
                   JFileChooser.DIRECTORIES_ONLY,
@@ -3275,16 +3296,16 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
          pnl.add(bubbles_warning);
          pnl.addSeparator();
        }
-
+   
       if (getCourseName() == null) {
          pnl.addBoolean("Automatically Update Bubbles",auto_update,this);
        }
       else {
          auto_update = false;
        }
-
+   
       pnl.addSeparator();
-
+   
       switch (board_language) {
          case JAVA :
          case JAVA_IDEA :
@@ -3293,14 +3314,14 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
          default :
             break;
        }
-
+   
       accept_button = pnl.addBottomButton("OK","OK",this);
       pnl.addBottomButton("CANCEL","CANCEL",this);
       pnl.addBottomButtons();
       Dimension r = pnl.getPreferredSize();
       r.width = Math.max(r.width,500);
       pnl.setPreferredSize(r);
-
+   
       working_dialog = new JDialog((JFrame) null,"Bubbles Environment Setup",true);
       working_dialog.setContentPane(pnl);
       working_dialog.pack();
@@ -3335,8 +3356,11 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
             }
          }
       }
-
+   
       switch (board_language) {
+         case FOAM :
+            // check that foam exists
+            // fall through
          case JAVA :
             if (checkEclipse() && baseide_button != null) {
                baseide_button.setEnabled(false);
@@ -3383,7 +3407,7 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
          default :
             break;
        }
-
+   
       if (install_jar || checkInstall()) {
          bubbles_warning.setVisible(false);
        }
@@ -3415,6 +3439,7 @@ private class SetupDialog implements ActionListener, CaretListener, UndoableEdit
             case JAVA_IDEA :
                updateIdeaPlugin();
                break;
+            case FOAM :
             case JAVA :
                updateEclipsePlugin();
                break;
