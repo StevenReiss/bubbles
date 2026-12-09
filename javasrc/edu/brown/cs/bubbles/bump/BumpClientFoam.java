@@ -148,7 +148,11 @@ private void ensureRunning()
       args.add("-m");
       args.add(bs.getMintName());
       if (ws != null) {
-         args.add("-w");
+         File f1 = new File(ws);
+         // assume create
+         args.add("-c");
+         args.add(f1.getName());
+//       args.add("-w");
          args.add(ws);
        }
       args.add("-L");

@@ -135,7 +135,7 @@
      <PACKAGE>[A-Za-z_]\w*(\.[A-Za-z_]\w*)*</PACKAGE>
    </VALIDATION>
    <WIZARDS SEPARATE_TYPES='TRUE'>
-      <BUTTON TYPE='NEWCLASS' />
+      <BUTTON TYPE='NEWCLASS' />                                                                    FE
       <BUTTON TYPE='NEWINTERFACE' />
       <BUTTON TYPE='NEWENUM' />
       <BUTTON TYPE='NEWASSIGNMENT' />
