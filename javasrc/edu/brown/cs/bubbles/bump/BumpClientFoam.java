@@ -24,6 +24,7 @@ package edu.brown.cs.bubbles.bump;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringTokenizer;
@@ -124,7 +125,7 @@ private void ensureRunning()
          String elt = tok.nextToken();
          if (!elt.startsWith("/") &&  !elt.startsWith("\\")) {
             if (elt.equals("eclipsejar")) {
-               elt = getEclipsePath();
+               elt = BoardSetup.getSetup().getEclipsePath();
              }
             else if (elt.equals("foam.jar") && jarfile != null) {
                elt = jarfile.getPath();
@@ -139,12 +140,14 @@ private void ensureRunning()
       xcp = buf.toString();
     }
    
+   String cls = "edu.brown.cs.foam.fide.FideSystem";
+  
    synchronized (this) {
       List<String> args = new ArrayList<>();
       args.add(IvyExecQuery.getJavaPath());
       args.add("-cp");
       args.add(xcp);
-      args.add("edu.brown.cs.foam.fide.FideSystem");
+      args.add(cls);
       args.add("-m");
       args.add(bs.getMintName());
       if (ws != null) {
@@ -173,13 +176,19 @@ private void ensureRunning()
             break;
           }
          if (i == 0) {
-            try {
-               IvyExec exec = new IvyExec(args,null,IvyExec.ERROR_OUTPUT);
-               BoardLog.logD("BUMP","Run " + exec.getCommand());
+            if (System.getProperty("LspBase.DEBUG") != null) {
+               runLocally(cls,args);
              }
-            catch (IOException e) {
-               // exit here
-               break;
+            else {
+               try {
+                  IvyExec exec = new IvyExec(args,null,
+                        IvyExec.ERROR_OUTPUT);
+                  BoardLog.logD("BUMP","Run " + exec.getCommand());
+                }
+               catch (IOException e) {
+                  // exit here
+                  break;
+                }
              }
           }
          try {
@@ -219,22 +228,6 @@ private File getFoamBinary()
 }
 
 
-private String getEclipsePath()
-{
-   String ourcp = System.getProperty("java.class.path");
-   StringTokenizer tok = new StringTokenizer(ourcp,File.pathSeparator);
-   StringBuffer rslt = new StringBuffer();
-   while (tok.hasMoreTokens()) {
-      String pe = tok.nextToken();
-      if (pe.contains("org.eclipse.") || pe.contains("com.google.")) {
-         if (!rslt.isEmpty()) rslt.append(File.pathSeparator);
-         rslt.append(pe);
-       }
-    }
-   
-   return rslt.toString();
-}
-
 
 private String getLibraryPath(String elt)
 {
@@ -250,6 +243,10 @@ private String getLibraryPath(String elt)
        }
     }
    
+   String lib = BoardSetup.getSetup().getLibraryPath(elt);
+   File flib = new File(lib);
+   if (flib.exists()) return lib;
+   
    String pro = System.getenv("PRO");
    if (pro != null) {
       File f1 = new File(pro);
@@ -263,6 +260,59 @@ private String getLibraryPath(String elt)
 }
 
 
+/********************************************************************************/
+/*                                                                              */
+/*      Allow running foam locally                                              */
+/*                                                                              */
+/********************************************************************************/
+
+private void runLocally(String cmd,List<String> args)
+{
+   FoamThread ft = new FoamThread(cmd,args);
+   ft.start();
+}
+
+
+
+private static class FoamThread extends Thread {
+   
+   private String main_class;
+   private List<String> arg_list;
+   
+   FoamThread(String cls,List<String> args) {
+      super("FoamMain");
+      main_class = cls;
+      arg_list = args;
+    }
+   
+   @Override public void run() {
+      boolean fnd = false;
+      List<String> newargs = new ArrayList<>();
+      for (String s : arg_list) {
+         if (s.equals(main_class)) fnd = true;
+         else if (fnd) {
+            newargs.add(s);
+          }
+         else if (s.startsWith("-D")) {
+            String a = s.substring(2);
+            int idx = a.indexOf("=");
+            String var = a.substring(0,idx);
+            String val = a.substring(idx+1).trim();
+            System.setProperty(var,val);
+          }
+       }
+      String [] argarr = newargs.toArray(new String[newargs.size()]);
+      try {
+         Class<?> start = Class.forName(main_class);
+         Method m = start.getMethod("main",argarr.getClass());
+         m.invoke(null,(Object) argarr);
+       }
+      catch (Throwable t) {
+         BoardLog.logE("BUMP","Problem starting foam locally",t);
+       }
+    }
+   
+}       // end of inner class FoamThread
 
 
 }       // end of class BumpClientFoam

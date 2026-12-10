@@ -414,7 +414,6 @@ protected String stripTemplates(String nm)
 
 
 
-
 /********************************************************************************/
 /*                                                                              */
 /*      Hashing methods                                                         */

@@ -506,6 +506,7 @@ String [] BOARD_LIBRARY_FILES = new String [] {
    "ivy.jar",
    "gnujpdf.jar",
    "jsyntaxpane.jar",
+   "rsyntaxtextarea.jar",
    "smack.jar",
    "smackx-debug.jar",
    "smackx-jingle.jar",

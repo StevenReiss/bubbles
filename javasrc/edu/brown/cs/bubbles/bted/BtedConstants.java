@@ -90,6 +90,12 @@ String JFLEX_EXTENSION      = "Bted.extension.jflex";
  */
 String LUA_EXTENSION    = "Bted.extension.lua";
 
+
+/**
+ * Markdown file extensions
+ */
+String MARKDOWN_EXTENSION = "Bted.extension.markdown";
+
 /**
  * Properties file extensions
  */

@@ -39,7 +39,10 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 import javax.swing.text.Document;
 import javax.swing.text.Highlighter;
+import javax.swing.text.JTextComponent;
 import javax.swing.text.Segment;
+
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextAreaHighlighter;
 
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
@@ -60,7 +63,7 @@ public class BtedFindBar extends JPanel implements ActionListener, DocumentListe
 private JTextField                 search_field;
 private transient Highlighter      search_highlighter;
 private transient Highlighter.HighlightPainter highlight_paint;
-private JEditorPane               for_editor;
+private JTextComponent           for_editor;
 private JButton                   exit_button;
 private JButton                   prev_button;
 private JButton                   next_button;
@@ -77,7 +80,7 @@ private static final long           serialVersionUID = 1;
 /*                                                                              */
 /********************************************************************************/
 
-BtedFindBar(JEditorPane editor)
+BtedFindBar(JTextComponent editor)
 {
    for_editor = editor;
    exit_button = new JButton(BoardImage.getIcon("cancel.png"));
@@ -104,9 +107,16 @@ BtedFindBar(JEditorPane editor)
    this.add(next_button);
    this.add(search_field);
 
-   search_highlighter = new DefaultHighlighter();
-   highlight_paint = new DefaultHighlighter.DefaultHighlightPainter(
-      BoardColors.getColor(HIGHLIGHT_COLOR));
+   if (editor instanceof JEditorPane) {
+      search_highlighter = new DefaultHighlighter();
+      highlight_paint = new DefaultHighlighter.DefaultHighlightPainter(
+            BoardColors.getColor(HIGHLIGHT_COLOR));
+    }
+   else {
+      search_highlighter = new RSyntaxTextAreaHighlighter();
+      highlight_paint = new DefaultHighlighter.DefaultHighlightPainter(
+            BoardColors.getColor(HIGHLIGHT_COLOR));
+    }
    for_editor.setHighlighter(search_highlighter);
 
    current_index = 0;

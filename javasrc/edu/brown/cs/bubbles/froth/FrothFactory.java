@@ -1,0 +1,151 @@
+/********************************************************************************/
+/*                                                                              */
+/*              FrothFactory.java                                               */
+/*                                                                              */
+/*      Factory for FROTH: Bubbles interface to FOAM for AI-based design        */
+/*                                                                              */
+/********************************************************************************/
+/*      Copyright 2011 Brown University -- Steven P. Reiss                    */
+/*********************************************************************************
+ *  Copyright 2011, Brown University, Providence, RI.                            *
+ *                                                                               *
+ *                        All Rights Reserved                                    *
+ *                                                                               *
+ * This program and the accompanying materials are made available under the      *
+ * terms of the Eclipse Public License v1.0 which accompanies this distribution, *
+ * and is available at                                                           *
+ *      http://www.eclipse.org/legal/epl-v10.html                                *
+ *                                                                               *
+ ********************************************************************************/
+
+
+
+package edu.brown.cs.bubbles.froth;
+
+import edu.brown.cs.bubbles.bass.BassFactory;
+import edu.brown.cs.bubbles.board.BoardLog;
+import edu.brown.cs.bubbles.board.BoardProperties;
+import edu.brown.cs.bubbles.board.BoardSetup;
+import edu.brown.cs.bubbles.board.BoardConstants.BoardLanguage;
+import edu.brown.cs.bubbles.buda.BudaConstants;
+import edu.brown.cs.bubbles.buda.BudaRoot;
+import edu.brown.cs.ivy.mint.MintArguments;
+import edu.brown.cs.ivy.mint.MintControl;
+import edu.brown.cs.ivy.mint.MintHandler;
+import edu.brown.cs.ivy.mint.MintMessage;
+
+public final class FrothFactory implements FrothConstants
+{
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Private Storage                                                         */
+/*                                                                              */
+/********************************************************************************/
+
+private BoardProperties froth_props;
+
+private static FrothFactory the_factory = null;
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Constructors                                                            */
+/*                                                                              */
+/********************************************************************************/
+
+
+public static synchronized FrothFactory getFactory()
+{ 
+   if (the_factory == null) {
+      the_factory = new FrothFactory();
+    }
+   return the_factory;
+}
+
+
+private FrothFactory()
+{
+   BoardSetup bs = BoardSetup.getSetup();
+   if (bs.getLanguage() != BoardLanguage.FOAM) return;
+   
+   froth_props = BoardProperties.getProperties("Froth");
+   
+   MintControl mc = bs.getMintControl(); 
+   mc.register("<FOAMREPLY RID='_VAR_0' />",new FoamReplyHandler());
+   mc.register("<FOAMEXEC DO='_VAR_0' />",new FoamMessageHandler());
+}
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Initialization methods                                                  */
+/*                                                                              */
+/********************************************************************************/
+
+public static void setup()
+{
+   BoardLog.logD("FROTH","Setup called");
+   
+   BoardSetup bs = BoardSetup.getSetup();
+   if (bs.getLanguage() != BoardLanguage.FOAM) return;
+}
+
+
+
+public static void initialize(BudaRoot root)
+{
+   BoardLog.logD("Froth","Initialize called");
+   
+   BoardSetup bs = BoardSetup.getSetup();
+   if (bs.getLanguage() != BoardLanguage.FOAM) return;
+   
+   // BudaRoot.addBubbleConfigurator("FROTH",new FrothConfiguator());
+   // BudaRoot.registerNewButton(...)
+   
+   FrothRepository fr = new FrothRepository();
+   BassFactory.registerRepository(
+         BudaConstants.SearchType.SEARCH_CODE,fr);
+   BassFactory.registerRepository(
+         BudaConstants.SearchType.SEARCH_EXPLORER,fr); 
+}
+
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Message handlers                                                        */
+/*                                                                              */
+/********************************************************************************/
+
+private final class FoamReplyHandler implements MintHandler {
+   
+   @Override public void receive(MintMessage msg,MintArguments args) {
+      msg.replyTo();
+    }
+    
+}       // end of inner class FoamReply
+
+
+
+private final class FoamMessageHandler implements MintHandler {
+   
+   @Override public void receive(MintMessage msg,MintArguments args) {
+      msg.replyTo();
+    }
+
+}       // end of inner class FoamReply
+
+
+
+
+}       // end of class FrothFactory
+
+
+
+
+/* end of FrothFactory.java */
+

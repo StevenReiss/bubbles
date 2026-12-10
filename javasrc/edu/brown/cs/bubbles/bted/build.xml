@@ -15,11 +15,13 @@
 	 <pathelement location='${BUBBLES}/java' />
 	 <pathelement location='${IVYBIN}' />
 	 <fileset dir='${BUBBLES}/lib/' includes='jsyntaxpane.jar' />
+	 <fileset dir='${BUBBLES}/lib/' includes='rsyntaxtextarea.jar' />
       </path>
       <path id='test.classpath'>
 	 <pathelement location='${BUBBLES}/java' />
 	 <pathelement location='${IVYBIN}' />
 	 <fileset dir='${BUBBLES}/lib/' includes='jsyntaxpane.jar' />
+	 <fileset dir='${BUBBLES}/lib/' includes='rsyntaxtextarea.jar' />
       </path>
    </target>
 

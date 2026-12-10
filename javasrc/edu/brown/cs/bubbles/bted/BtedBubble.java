@@ -51,7 +51,11 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.event.UndoableEditEvent;
 import javax.swing.event.UndoableEditListener;
 import javax.swing.filechooser.FileSystemView;
+import javax.swing.text.JTextComponent;
 import javax.swing.text.PlainDocument;
+
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rtextarea.RTextScrollPane;
 
 import java.awt.BorderLayout;
 import java.awt.Cursor;
@@ -86,7 +90,7 @@ class BtedBubble extends BudaBubble implements BtedConstants, BudaBubbleOutputer
 /*                                                                              */
 /********************************************************************************/
 
-private BtedEditorPane           text_editor;
+private JTextComponent          text_editor;
 private transient  BtedFactory  the_factory;
 private File                     current_file;
 private RedoAction               redo_action;
@@ -100,6 +104,8 @@ private transient BtedUndoableEditListener edit_listener;
 private StartMode                start_mode;
 
 private static BoardProperties   bted_props       = BoardProperties.getProperties("Bted");
+
+private static boolean          use_rsyntax = true;
 
 private static final long       serialVersionUID = 1;
 
@@ -120,13 +126,23 @@ BtedBubble(String path,StartMode mode)
    wrapfg = false;
    DefaultSyntaxKit.initKit();
 
-   text_editor = new BtedEditorPane();
+   if (use_rsyntax) {
+      text_editor = new BtedEditorPaneR();
+    }
+   else {
+      text_editor = new BtedEditorPane();
+    }
    text_editor.setOpaque(false);
    edit_listener = new BtedUndoableEditListener();
    name_label = new JLabel();
    start_mode = mode;
 
-   scroll_pane = new JScrollPane(text_editor);
+   if (text_editor instanceof RSyntaxTextArea) {
+      scroll_pane = new RTextScrollPane(text_editor);
+    }
+   else {
+      scroll_pane = new JScrollPane(text_editor);
+    }
    scroll_pane.setOpaque(false);
    if (wrapfg) {
       scroll_pane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
@@ -776,6 +792,46 @@ private static class BtedEditorPane extends SwingEditorPane {
 
 } // end of class BtedEditorPane
 
+
+/**
+ * Change to subclass RSyntaxArea
+ **/
+
+private static final class BtedEditorPaneR extends RSyntaxTextArea { 
+   
+   private static final long serialVersionUID = 1;
+   
+   BtedEditorPaneR() {
+      super();
+      int tvl = bted_props.getIntOption("Bted.tabsize");
+      if (tvl > 0) {
+         getDocument().putProperty(PlainDocument.tabSizeAttribute,tvl);
+       }
+      setFont(bted_props.getFont(EDITOR_FONT_PROP,EDITOR_FONT)); 
+      setAnimateBracketMatching(true);
+      setClearWhitespaceLinesEnabled(true);
+      setCloseCurlyBraces(true);
+      setCloseMarkupTags(true);
+      setCodeFoldingEnabled(true);
+      setMarkOccurrences(true);
+      setLineWrap(true);
+      setWrapStyleWord(true);
+      setTabsEmulated(true);
+      setTabSize(tvl);
+    }
+   
+   @Override protected void paintComponent(Graphics g) {
+      Graphics2D g2 = (Graphics2D) g.create();
+      Dimension sz = getSize();
+      Paint p = new GradientPaint(0f,0f,BoardColors.getColor(TOP_COLOR),0f,sz.height,
+            BoardColors.getColor(BOTTOM_COLOR));
+      Shape r = new Rectangle2D.Float(0,0,sz.width,sz.height);
+      g2.setPaint(p);
+      g2.fill(r);
+      super.paintComponent(g);
+    }
+   
+}       // end of inner class BtedEditorPaneR
 
 
 

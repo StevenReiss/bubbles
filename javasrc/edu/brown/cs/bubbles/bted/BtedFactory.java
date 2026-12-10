@@ -50,7 +50,12 @@ import javax.swing.event.UndoableEditListener;
 import javax.swing.text.DefaultEditorKit;
 import javax.swing.text.Document;
 import javax.swing.text.EditorKit;
+import javax.swing.text.JTextComponent;
 import javax.swing.text.PlainDocument;
+
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
+import org.fife.ui.rsyntaxtextarea.Style;
+import org.fife.ui.rsyntaxtextarea.SyntaxScheme;
 
 import jsyntaxpane.DefaultSyntaxKit;
 import jsyntaxpane.SyntaxStyle;
@@ -61,7 +66,7 @@ import jsyntaxpane.util.Configuration;
 import java.awt.Color;
 import java.awt.Point;
 import java.io.File;
-import java.io.FileInputStream;
+import java.io.FileReader;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.Vector;
@@ -82,7 +87,8 @@ public final class BtedFactory implements BtedConstants, BumpConstants,
 private HashMap<String, Document>      active_documents;
 private HashMap<Document, Integer>     document_count;
 
-private static HashMap<String, String> file_extensions = new HashMap<String,String>();
+private static HashMap<String, String> file_extensions = new HashMap<>();
+private static HashMap<String,String> file_syntax = new HashMap<>();
 
 private static BtedFactory           the_factory;
 private static BoardProperties   bted_props = BoardProperties.getProperties("Bted");
@@ -206,60 +212,83 @@ private void getExtensionsFromProperties()
    file_extensions.clear();
    for (String str : getExtensions(bted_props.getString(BASH_EXTENSION))) {
       file_extensions.put(str, "text/bash");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_UNIX_SHELL);
     }
    for (String str : getExtensions(bted_props.getString(C_EXTENSION))) {
       file_extensions.put(str, "text/c");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_C);
     }
    for (String str : getExtensions(bted_props.getString(CLOJURE_EXTENSION))) {
       file_extensions.put(str, "text/clojure");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_CLOJURE);
     }
    for (String str : getExtensions(bted_props.getString(CPP_EXTENSION))) {
       file_extensions.put(str, "text/cpp");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_CPLUSPLUS);
     }
    for (String str : getExtensions(bted_props.getString(DOSBATCH_EXTENSION))) {
       file_extensions.put(str, "text/dosbatch");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_POWERSHELL);
     }
    for (String str : getExtensions(bted_props.getString(GROOVY_EXTENSION))) {
       file_extensions.put(str, "text/groovy");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_GROOVY);
     }
    for (String str : getExtensions(bted_props.getString(JAVA_EXTENSION))) {
       file_extensions.put(str, "text/java");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_JAVA);
     }
    for (String str : getExtensions(bted_props.getString(JAVASCRIPT_EXTENSION))) {
       file_extensions.put(str, "text/javascript");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_JAVASCRIPT);
     }
    for (String str : getExtensions(bted_props.getString(JFLEX_EXTENSION))) {
       file_extensions.put(str, "text/jflex");
+//    file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_JFLEX);
     }
    for (String str : getExtensions(bted_props.getString(LUA_EXTENSION))) {
       file_extensions.put(str, "text/lua");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_LUA);
     }
    for (String str : getExtensions(bted_props.getString(PROPERTIES_EXTENSION))) {
       file_extensions.put(str, "text/properties");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_PROPERTIES_FILE);
     }
    for (String str : getExtensions(bted_props.getString(PYTHON_EXTENSION))) {
       file_extensions.put(str, "text/python");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_PYTHON);
     }
    for (String str : getExtensions(bted_props.getString(RUBY_EXTENSION))) {
       file_extensions.put(str, "text/ruby");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_RUBY);
     }
    for (String str : getExtensions(bted_props.getString(SCALA_EXTENSION))) {
       file_extensions.put(str, "text/scala");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_SCALA);
     }
    for (String str : getExtensions(bted_props.getString(SQL_EXTENSION))) {
       file_extensions.put(str, "text/sql");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_SQL);
     }
    for (String str : getExtensions(bted_props.getString(TAL_EXTENSION))) {
       file_extensions.put(str, "text/tal");
+//    file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_TAL);
     }
    for (String str : getExtensions(bted_props.getString(XHTML_EXTENSION))) {
       file_extensions.put(str, "text/xhtml");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_XML);
     }
    for (String str : getExtensions(bted_props.getString(XML_EXTENSION))) {
       file_extensions.put(str, "text/xml");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_XML);
     }
    for (String str : getExtensions(bted_props.getString(XPATH_EXTENSION))) {
       file_extensions.put(str, "text/xpath");
+//    file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_XPATH);
+    }
+   for (String str : getExtensions(bted_props.getString(MARKDOWN_EXTENSION))) {
+      file_extensions.put(str, "text/xpath");
+      file_syntax.put(str,RSyntaxTextArea.SYNTAX_STYLE_MARKDOWN);
     }
 }
 
@@ -274,21 +303,18 @@ private void getExtensionsFromProperties()
  * @param editor - the editor to load the file into
  */
 
-void loadFileIntoEditor(File file,JEditorPane editor,UndoableEditListener listener)
+void loadFileIntoEditor(File file,JTextComponent editor,UndoableEditListener listener)
 {
    this.getExtensionsFromProperties();
 
    String path = file.getPath();
    int index = path.lastIndexOf(".");
+   String extension = null;
+   if (index > 0) {
+      extension = path.substring(index);
+    }
    Document od = editor.getDocument();
    Object tabp = od.getProperty(PlainDocument.tabSizeAttribute);
-   String contenttype = "text/plain";
-   if (index >= 0) {
-      String extension = path.substring(index).toLowerCase();
-      if (file_extensions.containsKey(extension)) {
-         contenttype = file_extensions.get(extension);
-      }
-   }
 
    if (active_documents.containsKey(file.getPath())) {
       editor.setDocument(active_documents.get(file.getPath()));
@@ -296,15 +322,34 @@ void loadFileIntoEditor(File file,JEditorPane editor,UndoableEditListener listen
    }
    else {
       try {
-         FileInputStream ins = new FileInputStream(file);
-         try {
-            editor.setContentType(contenttype);
+         FileReader ins = new FileReader(file);
+         if (editor instanceof JEditorPane) { 
+            String contenttype = "text/plain";
+            if (extension != null) {
+               if (file_extensions.containsKey(extension)) {
+                  contenttype = file_extensions.get(extension);
+                }
+             }
+            JEditorPane jep = (JEditorPane) editor;
+            try {
+               jep.setContentType(contenttype);
+             }
+            catch (Throwable e) {
+               BoardLog.logE("BTED","Bad content type " + contenttype +
+                     " " + file,e);
+               jep.setContentType("text/plain");
+             }
+            jep.read(ins,null);
           }
-         catch (Throwable e) {
-            BoardLog.logE("BTED","Bad content type " + contenttype + " " + file,e);
-            editor.setContentType("text/plain");
+         else {
+            String syntax = RSyntaxTextArea.SYNTAX_STYLE_NONE;
+            if (file_syntax.containsKey(extension)) {
+               syntax = file_syntax.get(extension);
+             }
+            RSyntaxTextArea rta = (RSyntaxTextArea) editor;
+            rta.setSyntaxEditingStyle(syntax);
+            rta.read(ins,null);
           }
-         editor.read(ins,null);
          // String cnts = IvyFile.loadFile(file);
          // editor.setText(cnts);
          active_documents.put(file.getPath(), editor.getDocument());
@@ -313,7 +358,7 @@ void loadFileIntoEditor(File file,JEditorPane editor,UndoableEditListener listen
        }
       catch (Throwable e) {
          BoardLog.logE("BTED",
-               "Problem loading file for " + contenttype + " " + path,e);
+               "Problem loading file for " + path,e);
       }
    }
 
@@ -471,28 +516,54 @@ boolean isFileOpen(File file)
 /*                                                                              */
 /********************************************************************************/
 
-private void invertColors(JEditorPane editor)
+private void invertColors(JTextComponent editor)
 {
    Pattern matchall = Pattern.compile("Style.*");
 
-   EditorKit edkit = editor.getEditorKit();
-   if (edkit != null && edkit instanceof DefaultSyntaxKit) {
-      DefaultSyntaxKit dsk = (DefaultSyntaxKit) edkit;
-      Configuration config = dsk.getConfig();
-      Set<Configuration.StringKeyMatcher> ckeys = config.getKeys(matchall);
-      String done = config.get("BTED_INVERTED");
-      if (done != null) return;
-      for (Configuration.StringKeyMatcher ckey : ckeys) {
-         String [] props = config.getPropertyList(ckey.key);
-         Color c1 = SwingColorSet.getColorByName(props[0]);
-         Color c2 = BoardColors.invertColor(c1);
-         String s2 = BoardColors.toColorString(c2);
-         String rslt = s2 + ", " + props[1];
-         config.put(ckey.key,rslt);
+   if (editor instanceof JEditorPane) {
+      JEditorPane jep = (JEditorPane) editor;
+      EditorKit edkit = jep.getEditorKit();
+      if (edkit != null && edkit instanceof DefaultSyntaxKit) {
+         DefaultSyntaxKit dsk = (DefaultSyntaxKit) edkit;
+         Configuration config = dsk.getConfig();
+         Set<Configuration.StringKeyMatcher> ckeys = config.getKeys(matchall);
+         String done = config.get("BTED_INVERTED");
+         if (done != null) return;
+         for (Configuration.StringKeyMatcher ckey : ckeys) {
+            String [] props = config.getPropertyList(ckey.key);
+            Color c1 = SwingColorSet.getColorByName(props[0]);
+            Color c2 = BoardColors.invertColor(c1);
+            String s2 = BoardColors.toColorString(c2);
+            String rslt = s2 + ", " + props[1];
+            config.put(ckey.key,rslt);
+          }
+         config.put("BTED_INVERTED","DONE");
+         jep.setEditorKit(new DefaultEditorKit());
+         jep.setEditorKit(edkit);
        }
-      config.put("BTED_INVERTED","DONE");
-      editor.setEditorKit(new DefaultEditorKit());
-      editor.setEditorKit(edkit);
+      else {
+         // Handle RSyntaxTextArea
+         RSyntaxTextArea rta = (RSyntaxTextArea) editor;
+         rta.setBackground(BoardColors.invertColor(rta.getBackground()));
+         rta.setForeground(BoardColors.invertColor(rta.getForeground()));
+         rta.setCaretColor(BoardColors.invertColor(rta.getCaretColor()));
+         rta.setCurrentLineHighlightColor(BoardColors.invertColor(rta.getCurrentLineHighlightColor()));
+         rta.setSelectionColor(BoardColors.invertColor(rta.getSelectionColor()));
+         
+         // 2. Invert every syntax token style
+         SyntaxScheme scheme = rta.getSyntaxScheme();
+         for (int i = 0; i < scheme.getStyleCount(); i++) {
+            Style style = scheme.getStyle(i);
+            if (style != null) {
+               if (style.foreground != null) {
+                  style.foreground = BoardColors.invertColor(style.foreground);
+                }
+               if (style.background != null) {
+                  style.background = BoardColors.invertColor(style.background);
+                }
+             }
+          }
+       }
     }
 }
 
