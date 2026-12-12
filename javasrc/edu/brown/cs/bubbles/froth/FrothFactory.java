@@ -22,6 +22,8 @@
 
 package edu.brown.cs.bubbles.froth;
 
+import org.w3c.dom.Element;
+
 import edu.brown.cs.bubbles.bass.BassFactory;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardProperties;
@@ -29,10 +31,15 @@ import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.board.BoardConstants.BoardLanguage;
 import edu.brown.cs.bubbles.buda.BudaConstants;
 import edu.brown.cs.bubbles.buda.BudaRoot;
+import edu.brown.cs.ivy.file.IvyLog;
 import edu.brown.cs.ivy.mint.MintArguments;
+import edu.brown.cs.ivy.mint.MintConstants;
 import edu.brown.cs.ivy.mint.MintControl;
+import edu.brown.cs.ivy.mint.MintDefaultReply;
 import edu.brown.cs.ivy.mint.MintHandler;
 import edu.brown.cs.ivy.mint.MintMessage;
+import edu.brown.cs.ivy.xml.IvyXml;
+import edu.brown.cs.ivy.mint.MintConstants.CommandArgs;
 
 public final class FrothFactory implements FrothConstants
 {
@@ -47,6 +54,7 @@ public final class FrothFactory implements FrothConstants
 private BoardProperties froth_props;
 
 private static FrothFactory the_factory = null;
+
 
 
 /********************************************************************************/
@@ -112,6 +120,68 @@ public static void initialize(BudaRoot root)
          BudaConstants.SearchType.SEARCH_EXPLORER,fr); 
 }
 
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Message methods                                                         */
+/*                                                                              */
+/********************************************************************************/
+
+void sendMessage(String cmd,CommandArgs args,String cnts)
+{
+   BoardSetup bs = BoardSetup.getSetup();
+   MintControl mc = bs.getMintControl();  
+   
+   String msg = getMessage(cmd,args,cnts);
+   
+   IvyLog.logD("FROTH","Sending message: " + msg);
+   
+   mc.send(msg);
+}
+
+
+
+Element sendMessageAndWait(String cmd,CommandArgs args,String cnts)
+{
+   BoardSetup bs = BoardSetup.getSetup();
+   MintControl mc = bs.getMintControl();  
+   
+   String msg = getMessage(cmd,args,cnts);
+   IvyLog.logD("FROTH","Sending message: " + msg);
+   
+   MintDefaultReply rply = new MintDefaultReply();
+   
+   mc.send(msg,rply,MintConstants.MINT_MSG_FIRST_NON_NULL);
+   
+   Element rslt = rply.waitForXml();
+   
+   IvyLog.logD("FROTH","Reply from FOAM: " + 
+         IvyXml.convertXmlToString(rslt));
+   
+   return rslt;
+}
+
+
+private String getMessage(String typ,CommandArgs args,String cnts)
+{
+   StringBuffer buf = new StringBuffer();
+   if (args == null) args = new CommandArgs();
+   args.put("DO",typ);
+   
+   buf.append("<FOAM ");
+   args.toFields(buf);
+   if (cnts != null) {
+      buf.append(">");
+      buf.append(cnts);
+      buf.append("</FOAM>");
+    } 
+   else {
+      buf.append("/>");
+    } 
+   
+   return buf.toString();
+}
 
 
 

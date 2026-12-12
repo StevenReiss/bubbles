@@ -231,21 +231,21 @@ private File getFoamBinary()
 
 private String getLibraryPath(String elt)
 {
+   String lib = BoardSetup.getSetup().getLibraryPath(elt);
+   File flib = new File(lib);
+   if (flib.exists()) return lib;
+   
    String ourcp = System.getProperty("java.class.path");
    StringTokenizer tok = new StringTokenizer(ourcp,File.pathSeparator);
    while (tok.hasMoreTokens()) {
       String pe = tok.nextToken();
-      if (pe.contains(elt)) {
+      if (pe.contains(elt) && !pe.contains("bubbles" + elt)) {
          return pe;
        }
       else if (elt.equals("ivy.jar") && pe.contains("ivy/java")) {
          return pe;
        }
     }
-   
-   String lib = BoardSetup.getSetup().getLibraryPath(elt);
-   File flib = new File(lib);
-   if (flib.exists()) return lib;
    
    String pro = System.getenv("PRO");
    if (pro != null) {
