@@ -168,10 +168,13 @@ private void ensureRunning()
       
       for (int i = 0; i < 100; ++i) {
          MintDefaultReply rply = new MintDefaultReply();
-         mc.send("<FOAM DO='PING' />",rply,MINT_MSG_FIRST_NON_NULL);
+         String ping = "<FOAM DO='PING' />";
+         BoardLog.logD("BUMP","Sent to FOAM: " + ping);
+         mc.send(ping,rply,MINT_MSG_FIRST_NON_NULL);
          String rslt;
          if (i == 0) rslt = rply.waitForString(1000);
          else rslt = rply.waitForString();
+         BoardLog.logD("BUMP","Ping result: " + rslt);
          if (rslt != null) {
             break;
           }
@@ -186,6 +189,7 @@ private void ensureRunning()
                   BoardLog.logD("BUMP","Run " + exec.getCommand());
                 }
                catch (IOException e) {
+                  BoardLog.logE("BUMP","Foam failed to start",e);
                   // exit here
                   break;
                 }

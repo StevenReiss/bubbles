@@ -1693,6 +1693,15 @@ void findByLine(String proj,String bid,String file,int line,int offset,IvyXmlWri
    if (offset < 0) {
       CompilationUnit cu = fd.getAstRoot(bid);
       offset = cu.getPosition(line,0);
+      if (offset >= 0) {
+         String cnts = fd.getContents(bid);
+         for (int i = offset; cnts != null && i < fd.getLength(); ++i) {
+            char c = cnts.charAt(i);
+            if (c == '\n') break;
+            if (!Character.isWhitespace(c)) break;
+            ++offset;
+          }
+       }
     }
    if (offset < 0) return;
    
@@ -1710,7 +1719,7 @@ void findByLine(String proj,String bid,String file,int line,int offset,IvyXmlWri
       return;
     }
    
-   BedrockUtil.outputJavaElement(elt,xw);
+   BedrockUtil.outputJavaElement(elt,null,false,xw);
 }
    
 

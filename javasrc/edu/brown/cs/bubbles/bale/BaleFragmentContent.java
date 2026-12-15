@@ -498,8 +498,6 @@ String getRealInsertionString(String s)
 }
 
 
-
-
 /********************************************************************************/
 /*                                                                              */
 /*      Editing methods                                                         */

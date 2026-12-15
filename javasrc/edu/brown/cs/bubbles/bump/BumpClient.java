@@ -270,9 +270,10 @@ private void startIDE(BoardSetup bs)
       return;
     }
 
-   sendMessage("ENTER");
+   getStringReply("ENTER",null,null,null,1000);
 
-   sendMessage("LOGLEVEL",null,"LEVEL='" + BoardLog.getLogLevel().toString() +"'",null);
+   getStringReply("LOGLEVEL",null,"LEVEL='" + BoardLog.getLogLevel().toString() +"'",
+         null,1000);
 
    same_host = isIdeOnSameHost();
 

@@ -414,10 +414,6 @@ private void validateRegions()
     }
 }
 
-
-
-
-
 /********************************************************************************/
 /*                                                                              */
 /*      Setup the indentation changes per line                                  */

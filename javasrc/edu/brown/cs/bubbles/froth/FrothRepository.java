@@ -34,6 +34,7 @@ import edu.brown.cs.bubbles.bass.BassConstants;
 import edu.brown.cs.bubbles.bass.BassName;
 import edu.brown.cs.bubbles.bass.BassNameBase;
 import edu.brown.cs.bubbles.bass.BassConstants.BassUpdatableRepository;
+import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.bump.BumpClient;
@@ -95,6 +96,7 @@ FrothRepository()
    bc.waitForIDE(BoardSetup.getSetup());
    FrothFactory ff = FrothFactory.getFactory();
    Element names = ff.sendMessageAndWait("HIERARCHY",null,null);
+   BoardLog.logD("FROTH","Get names " + IvyXml.convertXmlToString(names));
    all_names = loadNames(names);
 }
 
@@ -103,9 +105,7 @@ private List<BassName> loadNames(Element nxml)
 {
    List<BassName> rslt = new ArrayList<>();
    
-   if (IvyXml.isElement(nxml,"ELEMENT")) {
-      addName(nxml,rslt);
-    }
+   addName(nxml,rslt);
    
    return rslt;
 }
@@ -113,9 +113,11 @@ private List<BassName> loadNames(Element nxml)
 
 private void addName(Element xml,List<BassName> rslt)
 {
-   FrothName fn = new FrothName(xml);
-   if (fn.useAsName()) {
-      rslt.add(fn);
+   if (IvyXml.isElement(xml,"ELEMENT")) {
+      FrothName fn = new FrothName(xml);
+      if (fn.useAsName()) {
+         rslt.add(fn);
+       }
     }
    
    for (Element cxml : IvyXml.children(xml,"ELEMENT")) {
@@ -177,8 +179,10 @@ private static class FrothName extends BassNameBase {
     }
    
    @Override public String getLocalName() {
-      return IvyXml.getAttrString(base_xml,"NAME") + " " +
-         IvyXml.getAttrString(base_xml,"LONGNAME");
+      String lnm = IvyXml.getAttrString(base_xml,"LONGNAME");
+      String nm = IvyXml.getAttrString(base_xml,"NAME");
+      if (lnm == null) return nm;
+      return nm + " " + lnm;
     }
    
    @Override public String getParameters()              { return null; }
@@ -188,7 +192,7 @@ private static class FrothName extends BassNameBase {
     }
    
    @Override public BassNameType getNameType() {
-      return IvyXml.getAttrEnum(base_xml,"BASSNAME",BassNameType.NONE);
+      return IvyXml.getAttrEnum(base_xml,"BASSTYPE",BassNameType.NONE);
     }
    
    @Override public BudaBubble createBubble()           { return null; }
@@ -196,6 +200,13 @@ private static class FrothName extends BassNameBase {
    boolean useAsName() {
       int lvl = IvyXml.getAttrInt(base_xml,"LEVEL");
       if (lvl < 0 || lvl > 2) return false;
+      
+      if (getNameType() == BassNameType.FOAM_DOCUMENT) {
+         return false;
+       }
+      
+      // Only report leaf elements
+      if (IvyXml.getChild(base_xml,"ELEMENT") != null) return false;
       
       return true;
     }
