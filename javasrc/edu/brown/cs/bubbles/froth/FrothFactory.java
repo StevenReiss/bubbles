@@ -26,7 +26,6 @@ import org.w3c.dom.Element;
 
 import edu.brown.cs.bubbles.bass.BassFactory;
 import edu.brown.cs.bubbles.board.BoardLog;
-import edu.brown.cs.bubbles.board.BoardProperties;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.board.BoardConstants.BoardLanguage;
 import edu.brown.cs.bubbles.buda.BudaConstants;
@@ -50,8 +49,6 @@ public final class FrothFactory implements FrothConstants
 /*      Private Storage                                                         */
 /*                                                                              */
 /********************************************************************************/
-
-private BoardProperties froth_props;
 
 private static FrothFactory the_factory = null;
 
@@ -77,8 +74,6 @@ private FrothFactory()
 {
    BoardSetup bs = BoardSetup.getSetup();
    if (bs.getLanguage() != BoardLanguage.FOAM) return;
-   
-   froth_props = BoardProperties.getProperties("Froth");
    
    MintControl mc = bs.getMintControl(); 
    mc.register("<FOAMREPLY RID='_VAR_0' />",new FoamReplyHandler());

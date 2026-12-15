@@ -91,6 +91,7 @@ javasrc/edu/brown/cs/bubbles/pybase/debug/ConfigSource
 javasrc/edu/brown/cs/bubbles/pybase/runpy.csh
 javasrc/edu/brown/cs/bubbles/pybase/temp/
 javasrc/edu/brown/cs/bubbles/rebase/sample.log
+*.java.save
 labrador.log
 lib/#bRSTR4meI4v
 lib/bandaid.jar

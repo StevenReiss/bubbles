@@ -42,9 +42,7 @@ class FrothSectionContent implements RDocumentContent, FrothConstants
 /*                                                                              */
 /********************************************************************************/
 
-protected FrothDocument base_document;
-private int             start_line;
-private int             end_line;
+protected RDocumentContent base_content;
 protected Position      start_offset;
 protected Position      end_offset;
 
@@ -59,10 +57,8 @@ protected Position      end_offset;
 FrothSectionContent(FrothDocument doc,int sline,int eline) 
    throws BadLocationException
 {
-   base_document = doc;
-   start_line = sline;
-   end_line = eline;
-   computeOffsets();
+   base_content = doc.getRContent();
+   computeOffsets(doc,sline,eline);
 }
 
 
@@ -77,48 +73,73 @@ FrothSectionContent(FrothDocument doc,int sline,int eline)
    return end_offset.getOffset() - start_offset.getOffset();
 }
 
+int getParentStartOffset() 
+{
+   return start_offset.getOffset();
+}
+
+
+int getParentEndOffset()
+{
+   return end_offset.getOffset();
+}
+
 
 @Override public Position createPosition(int off) 
    throws BadLocationException
 {
-   return base_document.createPosition(off + start_offset.getOffset());
+   return base_content.createPosition(getBaseOffset(off));
 }
 
 
-@Override public void getChars(int where,int len,Segment txt)
+@Override public void getChars(int where,int len,Segment seg)
    throws BadLocationException
 {
-   base_document.getText(where+start_offset.getOffset(),
-         len,txt);
+   int soff = getBaseOffset(where);
+   int eoff = getBaseOffset(where+len);
+   base_content.getChars(soff,eoff-soff,seg);
 }
+
 
 @Override public String getString(int where,int len)
    throws BadLocationException
 {
-   return base_document.getText(where+start_offset.getOffset(),len);
+   int soff = getBaseOffset(where);
+   int eoff = getBaseOffset(where+len);
+   return base_content.getString(soff,eoff-soff);
 }
 
 
 @Override public char charAt(int where)
    throws BadLocationException
 {
-   return base_document.charAt(where+start_offset.getOffset());
+   return base_content.charAt(getBaseOffset(where));
 }
 
 
 @Override public UndoableEdit remove(int where,int nitm)
    throws BadLocationException
 {
-   return base_document.getRContent().remove(
-         where+start_offset.getOffset(),nitm);
+   return base_content.remove(getBaseOffset(where),nitm);
 }
 
 
 @Override public UndoableEdit insertString(int where,String str)
    throws BadLocationException
 {
-   return base_document.getRContent().insertString(
-         where+start_offset.getOffset(),str);
+   return base_content.insertString(getBaseOffset(where),str);
+}
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Offset methods                                                          */
+/*                                                                              */
+/********************************************************************************/
+
+protected int getBaseOffset(int off)
+{
+   return start_offset.getOffset() + off;
 }
 
 
@@ -129,20 +150,21 @@ FrothSectionContent(FrothDocument doc,int sline,int eline)
 /*                                                                              */
 /********************************************************************************/
 
-private void computeOffsets() throws BadLocationException
+protected void computeOffsets(FrothDocument doc,int start,int end) 
+      throws BadLocationException
 {
-   Element root = base_document.getDefaultRootElement();
+   Element root = doc.getDefaultRootElement();
    int totallines = root.getElementCount();
-   int sline = start_line-1;
-   int eline = end_line-1;
+   int sline = start-1;
+   int eline = end-1;
    if (sline < 0 || eline >= totallines || sline > eline) {
-      throw new IllegalArgumentException("Invalid line range: " + start_line +
-            " " + end_line);
+      throw new IllegalArgumentException("Invalid line range: " + start +
+            " " + end);
     }
    Element selt = root.getElement(sline);
    Element eelt = root.getElement(eline);
-   start_offset = base_document.createPosition(selt.getStartOffset());
-   end_offset = base_document.createPosition(eelt.getStartOffset());
+   start_offset = doc.createPosition(selt.getStartOffset());
+   end_offset = doc.createPosition(eelt.getStartOffset());
 }
 
 

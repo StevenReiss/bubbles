@@ -22,7 +22,7 @@ set CP2 = $LIB/smack.jar:$LIB/smackx-debug.jar:$LIB/smackx-jingle.jar:$LIB/smack
 set CP3 = $LIB/jsyntaxpane.jar:$LIB/gnujpdf.jar:$LIB/jtar-1.1.jar
 set CP4 = $LIB/joscar-client.jar:$LIB/joscar-common.jar:$LIB/joscar-protocol.jar
 set CP5 = $LIB/derby.jar:$LIB/derbyclient.jar:$LIB/derbynet.jar:$IVYLIB/postgresql.jar:$IVYLIB/mysql.jar
-set CP6 = $LIB/commonmark.jar:$LIB/websocket.jar
+set CP6 = $LIB/commonmark.jar:$LIB/websocket.jar:$LIB/rsyntaxtextarea.jar
 
 set CP7 = ""
 foreach i ($ECLLIB/org.eclipse.*.jar $ECLLIB/com.google.*.jar)
@@ -61,40 +61,3 @@ endif
 
 # echo $JAVA -cp $CP -Dedu.brown.cs.bubbles.INSTALLDIR=$INS edu.brown.cs.bubbles.bema.BemaMain $*
 $JAVA -cp $CP -Dedu.brown.cs.bubbles.INSTALLDIR=$INS edu.brown.cs.bubbles.bema.BemaMain $* >&! $OUT &
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

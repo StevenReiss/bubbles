@@ -161,6 +161,7 @@ private void ensureRunning()
       args.add("-L");
       args.add(logf.getPath());
       
+      // start foam for debugging here
       if (bp.getBoolean("Foam.server.debug")) {
          args.add("-D");
        }

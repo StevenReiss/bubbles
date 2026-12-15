@@ -344,6 +344,8 @@ protected String getPrefix()
 {
    BudaBubble bb = null;
    BaleFactory bf = BaleFactory.getFactory();
+   
+   BoardLog.logD("BASS","Create bubble for " + getFullName());
 
    //TODO: This should be done in BALE, possibly indirect through BUDA
 

@@ -392,6 +392,7 @@ private final class BvcrContexter implements BaleContextListener, BassConstants.
             proj = name.substring(0,idx);
             name = name.substring(idx+1);
          }
+         if (name.contains("@")) return;
          List<BumpLocation> locs = null;
          if (name.length() > 0)
             locs = BumpClient.getBump().findClassDefinition(proj,name);

@@ -56,6 +56,12 @@ FrothDocument(TokenMakerFactory tmf,String style)
 }
 
 
+FrothDocument(TokenMakerFactory tmf,String style,RDocumentContent cnt)
+{
+   super(tmf,style,cnt);
+}
+
+
 /********************************************************************************/
 /*                                                                              */
 /*      Overrides                                                               */

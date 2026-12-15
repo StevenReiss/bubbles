@@ -34,6 +34,7 @@ import edu.brown.cs.bubbles.board.BoardImage;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardMetrics;
 import edu.brown.cs.bubbles.board.BoardSetup;
+import edu.brown.cs.bubbles.board.BoardConstants.BoardLanguage;
 import edu.brown.cs.bubbles.bowi.BowiFactory;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.buda.BudaBubbleArea;
@@ -637,9 +638,12 @@ private static final class ProjectProps implements BassPopupHandler {
       if (idx <= 0) return;
       String proj = fullname.substring(0,idx);
    
+      BoardLanguage bl = BoardSetup.getSetup().getLanguage();
       menu.add(new ProjectAction(proj,bb,where));
-      menu.add(new NewProjectAction(bb,where));
-      menu.add(new BassImportProjectAction());
+      if (bl.canCreateProjects()) {
+         menu.add(new NewProjectAction(bb,where));
+         menu.add(new BassImportProjectAction());
+       }
       
       menu.add(new TextSearchButton(proj));
     }
@@ -679,7 +683,7 @@ private static class NewProjectAction extends AbstractAction {
 
    private BudaBubble rel_bubble;
    private Point rel_point;
-
+   
    private static final long serialVersionUID = 1;
 
    NewProjectAction(BudaBubble bb,Point pt) {

@@ -72,17 +72,17 @@ enum BoardHighlightStyle {
 
 enum BoardLanguage {
    JAVA("java","Eclipse",".bubbles","bubbles","bedrock","-java",null,true,
-         ".java.","bubbles.jar","Eclipse Workspace"),
+         ".java.","bubbles.jar","Eclipse Workspace",true),
    JAVA_IDEA("idea","IDEA",".bibbles","bibbles","bubjet","-idea",null,true,
-         ".java.","bibbles.jar","Idea Project Directory"),
+         ".java.","bibbles.jar","Idea Project Directory",true),
    JS("js","JavaScript",".nobbles","nobbles","nobase","-js","-Xmx1536m",false,
-         ".js.","nobbles.jar","Node/JS Workspace"),
+         ".js.","nobbles.jar","Node/JS Workspace",true),
    DART("dart","Dart",".dartbubbles","dartbub","dartbase","-dart",null,false,
-         ".dart.","dartbubbles.jar","Dart Workspace"),
+         ".dart.","dartbubbles.jar","Dart Workspace",true),
    TS("ts","TypeScript/JavaScript",".tybbles","tybbles","tsbase","-ts",null,false,
-         ".ts.js.","tsbubbles.jar","TS/JS Workspace"),
+         ".ts.js.","tsbubbles.jar","TS/JS Workspace",true),
    FOAM("foam","Foam",".foam","bubbles","foam","-foam",null,false,
-         ".java","bubbles.jar","Foam Project");
+         ".java.md.","bubbles.jar","Foam Project",false);
 
    private String language_name;
    private String language_title;
@@ -95,10 +95,11 @@ enum BoardLanguage {
    private Set<String> language_extensions;
    private String jar_runner;
    private String workspace_label;
+   private boolean can_create;
 
    // CHECKSTYLE:OFF
    BoardLanguage(String name,String ttl,String dir,String log,String backlog,String arg,
-         String vm,boolean showclass,String exts,String jar,String ws) {
+         String vm,boolean showclass,String exts,String jar,String ws,boolean canc) {
    // CHECKSTYLE:ON   
       language_name = name;
       language_title = ttl;
@@ -115,6 +116,7 @@ enum BoardLanguage {
        }
       jar_runner = jar;
       workspace_label = ws;
+      can_create = canc;
     }
 
    public String getName()                      { return language_name; }
@@ -126,6 +128,7 @@ enum BoardLanguage {
    public boolean getShowClassFile()            { return show_class_file; }
    public String getJarRunner()                 { return jar_runner; }
    public String getWorkspaceLabel()            { return workspace_label; }
+   public boolean canCreateProjects()           { return can_create; }
 
    public File getPropertyDirectory() {
       File f1 = new File(System.getProperty("user.home"));
@@ -494,7 +497,7 @@ String [] BOARD_RESOURCE_PROPS =  new String [] {
    "Bdoc.java.props","Bdoc.props",
    "Bhelp.props", "Bwiz.props", "Buss.props",
    "Bfix.props", "Brepair.props",
-   "Bstyle.props"
+   "Bstyle.props", "Froth.props",
 };
 
 

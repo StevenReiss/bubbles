@@ -155,7 +155,10 @@ private void addGenericButtons(BudaBubble bb,Point where,JPopupMenu menu,String 
          BoardSetup.getSetup().getLanguage() == BoardLanguage.JAVA) {
       isproj = true;
     }
-        
+   else if (BoardSetup.getSetup().getLanguage() == BoardLanguage.FOAM &&
+         fullname.contains("@")) {
+      ispkg = false;
+    }
 
    if (isproj) {
       int pidx = fullname.indexOf(":");

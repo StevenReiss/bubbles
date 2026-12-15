@@ -23,14 +23,21 @@
 package edu.brown.cs.bubbles.froth;
 
 import java.awt.Point;
+import java.io.File;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.swing.JPopupMenu;
+import javax.swing.text.BadLocationException;
 
+import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextArea;
 import org.w3c.dom.Element;
 
 import edu.brown.cs.bubbles.bass.BassConstants;
+import edu.brown.cs.bubbles.bass.BassFactory;
 import edu.brown.cs.bubbles.bass.BassName;
 import edu.brown.cs.bubbles.bass.BassNameBase;
 import edu.brown.cs.bubbles.bass.BassConstants.BassUpdatableRepository;
@@ -38,10 +45,12 @@ import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.bump.BumpClient;
+import edu.brown.cs.ivy.file.IvyFile;
 import edu.brown.cs.ivy.xml.IvyXml;
 import edu.brown.cs.bubbles.bass.BassConstants.BassPopupHandler;
 
-class FrothRepository implements FrothConstants, BassConstants, BassUpdatableRepository, BassPopupHandler
+class FrothRepository implements FrothConstants, BassConstants,
+      BassUpdatableRepository, BassPopupHandler
 {
 
 
@@ -52,6 +61,7 @@ class FrothRepository implements FrothConstants, BassConstants, BassUpdatableRep
 /********************************************************************************/
 
 private List<BassName> all_names;
+private Map<File,FrothDocument> doc_files;
 
 
 
@@ -64,7 +74,9 @@ private List<BassName> all_names;
 FrothRepository()
 {
    all_names = null;
+   doc_files = new HashMap<>();
    
+   BassFactory.getFactory().addPopupHandler(this);
 }
 
 
@@ -144,9 +156,12 @@ private void addName(Element xml,List<BassName> rslt)
 /*                                                                              */
 /********************************************************************************/
 
-@Override public void addButtons(BudaBubble arg0,Point arg1,JPopupMenu arg2,String arg3,BassName arg4)
+@Override public void addButtons(BudaBubble bb,Point where,JPopupMenu menu,
+      String fullname,BassName forname)
 {
-   // method body goes here
+   if (forname instanceof FrothName) {
+      BoardLog.logD("FROTH","Add buttons " + fullname);
+    }
 }
 
 
@@ -156,13 +171,39 @@ private void addName(Element xml,List<BassName> rslt)
 }
 
 
+
+/********************************************************************************/
+/*                                                                              */
+/*      Maintain documents                                                      */
+/*                                                                              */
+/********************************************************************************/
+
+private FrothDocument getDocument(File f)
+{
+   FrothDocument fd = doc_files.get(f);
+   if (fd == null) {
+      fd = new FrothDocument(RSyntaxTextArea.SYNTAX_STYLE_MARKDOWN);
+      try {
+         String cnts = IvyFile.loadFile(f);
+         fd.insertString(0,cnts,null);
+       }
+      catch (Exception e) {
+         BoardLog.logE("FROTH","Problem reading " + f,e);
+         return null;
+       }
+      doc_files.put(f,fd);
+    }
+   
+   return fd;
+}
+
 /********************************************************************************/
 /*                                                                              */
 /*      Name for replository item                                               */
 /*                                                                              */
 /********************************************************************************/
 
-private static class FrothName extends BassNameBase {
+private class FrothName extends BassNameBase {
    
    private Element base_xml;
    
@@ -179,9 +220,14 @@ private static class FrothName extends BassNameBase {
     }
    
    @Override public String getLocalName() {
+      if (IvyXml.getChild(base_xml,"ELEMENT") != null) {
+         int lvl = getLevel();
+         if (lvl == 0) return "< FILE >";
+         else return "< SECTION >";
+       }
       String lnm = IvyXml.getAttrString(base_xml,"LONGNAME");
       String nm = IvyXml.getAttrString(base_xml,"NAME");
-      if (lnm == null) return nm;
+      if (lnm == null || lnm.isBlank()) return nm;
       return nm + " " + lnm;
     }
    
@@ -195,10 +241,45 @@ private static class FrothName extends BassNameBase {
       return IvyXml.getAttrEnum(base_xml,"BASSTYPE",BassNameType.NONE);
     }
    
-   @Override public BudaBubble createBubble()           { return null; }
+   @Override public BudaBubble createBubble() { 
+      BoardLog.logD("FROTH","Create bubble " + getLocalName());
+      
+      String fnm = IvyXml.getAttrString(base_xml,"FILE");
+      if (fnm == null) return null;
+      File f = new File(fnm);
+      
+      switch (getNameType()) {
+         case FOAM_ARCHITECTURE :
+         case FOAM_DESCRIPTION :
+         case FOAM_OVERVIEW :
+            FrothDocument fd = getDocument(f);
+            RSyntaxDocument ta = fd;
+            if (getLevel() > 1) {
+               int sl = IvyXml.getAttrInt(base_xml,"STARTLINE");
+               int el = IvyXml.getAttrInt(base_xml,"ENDLINE");
+               try {
+                  FrothSectionContent sc = new FrothSectionContent(fd,
+                        sl,el);
+                 ta = new FrothSubDocument(fd,sc);
+                }
+               catch (BadLocationException e) {
+                  BoardLog.logE("FROTH","Problem with section bounds",e);
+                }
+               // create subsection
+             }
+            if (ta == null) return null;
+            FrothMDEditor me = new FrothMDEditor(ta);
+            return me.createBubble();
+       }
+      return null; 
+    }
+   
+   int getLevel() {
+      return IvyXml.getAttrInt(base_xml,"LEVEL");
+    }
    
    boolean useAsName() {
-      int lvl = IvyXml.getAttrInt(base_xml,"LEVEL");
+      int lvl = getLevel();
       if (lvl < 0 || lvl > 2) return false;
       
       if (getNameType() == BassNameType.FOAM_DOCUMENT) {
@@ -206,7 +287,9 @@ private static class FrothName extends BassNameBase {
        }
       
       // Only report leaf elements
-      if (IvyXml.getChild(base_xml,"ELEMENT") != null) return false;
+      if (IvyXml.getChild(base_xml,"ELEMENT") != null) {
+         return false;
+       }
       
       return true;
     }
