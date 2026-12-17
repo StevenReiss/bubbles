@@ -24,6 +24,7 @@ package edu.brown.cs.bubbles.froth;
 
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
+import javax.swing.text.SimpleAttributeSet;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
 
@@ -55,8 +56,28 @@ FrothSubDocument(FrothDocument par,FrothSectionContent cnt)
    sub_content = cnt;
    is_syncing = false;
    setupSyncListeners();
+   initializeElements();
 }
 
+
+
+private void initializeElements()
+{
+   int length = getLength();
+   if (length > 0) {
+      writeLock();
+      try {
+         DefaultDocumentEvent event = new DefaultDocumentEvent(
+               0, length, DocumentEvent.EventType.INSERT);
+         insertUpdate(event, SimpleAttributeSet.EMPTY);
+         event.end();
+         fireInsertUpdate(event);
+       } 
+      finally {
+          writeUnlock();
+        }  
+    }
+}
 
 /********************************************************************************/
 /*                                                                              */

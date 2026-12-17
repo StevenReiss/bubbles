@@ -85,13 +85,6 @@ int getParentEndOffset()
 }
 
 
-@Override public Position createPosition(int off) 
-   throws BadLocationException
-{
-   return base_content.createPosition(getBaseOffset(off));
-}
-
-
 @Override public void getChars(int where,int len,Segment seg)
    throws BadLocationException
 {
@@ -133,6 +126,19 @@ int getParentEndOffset()
 
 /********************************************************************************/
 /*                                                                              */
+/*      Position methods                                                        */
+/*                                                                              */
+/********************************************************************************/
+
+@Override public Position createPosition(int off) 
+   throws BadLocationException
+{
+   return new SectionPosition(off);
+}
+
+
+/********************************************************************************/
+/*                                                                              */
 /*      Offset methods                                                          */
 /*                                                                              */
 /********************************************************************************/
@@ -142,6 +148,11 @@ protected int getBaseOffset(int off)
    return start_offset.getOffset() + off;
 }
 
+
+protected int getSectionOffset(int boff)
+{
+   return boff - start_offset.getOffset();
+}
 
 
 /********************************************************************************/
@@ -162,12 +173,32 @@ protected void computeOffsets(FrothDocument doc,int start,int end)
             " " + end);
     }
    Element selt = root.getElement(sline);
-   Element eelt = root.getElement(eline);
+   Element eelt = root.getElement(eline+1);
    start_offset = doc.createPosition(selt.getStartOffset());
-   end_offset = doc.createPosition(eelt.getStartOffset());
+   if (eelt == null) end_offset = doc.getEndPosition();
+   else end_offset = doc.createPosition(eelt.getStartOffset());
 }
 
 
+/********************************************************************************/
+/*                                                                              */
+/*      Position for this content                                               */
+/*                                                                              */
+/********************************************************************************/
+
+private class SectionPosition implements Position {
+   
+   private Position base_position;
+   
+   SectionPosition(int off) throws BadLocationException {
+      base_position = base_content.createPosition(getBaseOffset(off));
+    }
+   
+   @Override public int getOffset() {
+      return getSectionOffset(base_position.getOffset());
+    }
+   
+}       // end of inner class Section Position
 
 
 }       // end of class FrothSectionContent

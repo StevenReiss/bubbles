@@ -25,8 +25,10 @@ package edu.brown.cs.bubbles.froth;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.MouseEvent;
 
 import javax.swing.JPanel;
+import javax.swing.text.BadLocationException;
 import javax.swing.text.PlainDocument;
 
 import org.fife.ui.rsyntaxtextarea.RSyntaxDocument;
@@ -38,7 +40,7 @@ import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardProperties;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 
-class FrothMDEditor extends RSyntaxTextArea implements FrothConstants
+class FrothMDEditor extends BudaBubble implements FrothConstants
 {
 
 
@@ -47,6 +49,8 @@ class FrothMDEditor extends RSyntaxTextArea implements FrothConstants
 /*      Private Storage                                                         */
 /*                                                                              */
 /********************************************************************************/
+
+private RSyntaxTextArea text_area;
 
 
 
@@ -58,56 +62,102 @@ class FrothMDEditor extends RSyntaxTextArea implements FrothConstants
 
 FrothMDEditor(RSyntaxDocument doc)
 {
-   super(doc);
+   text_area = new FrothEditorPane(doc);
    
-   BoardProperties bp = BoardProperties.getProperties("Froth");
-   Font ft = BoardFont.getFont(Font.MONOSPACED,Font.PLAIN,12);
-   int tvl = bp.getInt("Froth.tabsize",8);
-   getDocument().putProperty(PlainDocument.tabSizeAttribute,tvl);
-   
-   setFont(bp.getFont("Froth.md.font",ft)); 
-   setAnimateBracketMatching(true);
-   setClearWhitespaceLinesEnabled(true);
-   setCloseCurlyBraces(true);
-   setCloseMarkupTags(true);
-   setCodeFoldingEnabled(true);
-   setMarkOccurrences(true);
-   setLineWrap(true);
-   setWrapStyleWord(true);
-   setTabsEmulated(true);
-   setTabSize(tvl);
-   
-   setOpaque(false);
-   
-   // add local actions for GOTO def/GOTO ref/...
-}
-
-
-/********************************************************************************/
-/*                                                                              */
-/*      Create a bubble for this editor                                         */
-/*                                                                              */
-/********************************************************************************/
-
-BudaBubble createBubble()
-{
-   return new FrothBubble();
-}
-
-
-private class FrothBubble extends BudaBubble {
-   
-   FrothBubble() {
-      RTextScrollPane scroll = new RTextScrollPane(this);
-      scroll.setOpaque(false);
-      JPanel main = new JPanel(new BorderLayout());
-      Dimension d = getPreferredSize();
-      BoardLog.logD("FROTH","compute preferred size from " + d);
-      main.add(scroll, BorderLayout.CENTER);
-      setContentPane(main,FrothMDEditor.this);
+   text_area.setPreferredSize(new Dimension(300,100));
+   int nline = 20;
+   int ncol = 64;
+   try {
+      String cnts = doc.getText(0,doc.getLength());
+      String [] lines = cnts.split("\\n");
+      nline = lines.length;
+      for (String s : lines) {
+         ncol = Math.max(ncol,s.length());
+       }
     }
+   catch (BadLocationException e) { }
+   ncol += 10;
+   text_area.setColumns(ncol);
+   nline += 2;
+   nline = Math.min(nline,64);
+   text_area.setRows(nline);
    
+   Dimension d = text_area.getPreferredSize();
+   BoardLog.logD("FROTH","compute preferred size from " + d);
+   
+   RTextScrollPane scroll = new RTextScrollPane(text_area);
+   scroll.setOpaque(false);
+   // create a panel in case we want buttons, annotations, etc.
+   JPanel main = new JPanel(new BorderLayout());
+   Dimension d1 = getPreferredSize();
+   BoardLog.logD("FROTH","compute preferred size from " + d1);
+   main.add(scroll, BorderLayout.CENTER);
+   setContentPane(main,text_area);
 }
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Callbacks                                                               */
+/*                                                                              */
+/********************************************************************************/
+
+@Override public void handleSaveRequest()
+{
+   // save contents in file if dirty
+   // notify FOAM the file has been edited
+}
+
+
+@Override public void handleCommitRequest()
+{
+   handleSaveRequest();
+}
+
+
+@Override public void handlePopupMenu(MouseEvent e)
+{ 
+   // display appropriate update from menus
+}
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Editor Pane                                                             */
+/*                                                                              */
+/********************************************************************************/
+
+private class FrothEditorPane extends RSyntaxTextArea {
+   
+   FrothEditorPane(RSyntaxDocument doc) {
+      super(doc);
+      
+      BoardProperties bp = BoardProperties.getProperties("Froth");
+      Font ft = BoardFont.getFont(Font.MONOSPACED,Font.PLAIN,12);
+      int tvl = bp.getInt("Froth.tabsize",8);
+      getDocument().putProperty(PlainDocument.tabSizeAttribute,tvl);
+      
+      setFont(bp.getFont("Froth.md.font",ft)); 
+      setAnimateBracketMatching(true);
+      setClearWhitespaceLinesEnabled(true);
+      setCloseCurlyBraces(true);
+      setCloseMarkupTags(true);
+      setCodeFoldingEnabled(true);
+      setMarkOccurrences(true);
+      setLineWrap(true);
+      setWrapStyleWord(true);
+      setTabsEmulated(true);
+      setTabSize(tvl);
+      
+      setOpaque(false);
+      
+      // add local actions for GOTO def/GOTO ref/...
+    }
+}       // end of inner class FrothEditorPane
+
+
 
 }       // end of class FrothMDEditor
 

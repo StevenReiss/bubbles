@@ -1276,7 +1276,7 @@ void evaluateExpression(String proj,String bid,String expr,String tname,String f
                   BedrockPlugin.logD("COMPILER ERRORS FOUND: " + err + " " + jsf + " " + frid + " " + thrd);
                 }
              }
-            throw new BedrockException("Error in excpression: won't compile: " + eexp);
+            throw new BedrockException("Error in expression: won't compile: " + eexp);
           }
          eeng.evaluateExpression(eexp,jsf,
                new EvalListener(origframe,bid,eid,

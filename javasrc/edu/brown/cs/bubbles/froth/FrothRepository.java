@@ -46,6 +46,7 @@ import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.bump.BumpClient;
 import edu.brown.cs.ivy.file.IvyFile;
+import edu.brown.cs.ivy.file.IvyLog;
 import edu.brown.cs.ivy.xml.IvyXml;
 import edu.brown.cs.bubbles.bass.BassConstants.BassPopupHandler;
 
@@ -62,6 +63,7 @@ class FrothRepository implements FrothConstants, BassConstants,
 
 private List<BassName> all_names;
 private Map<File,FrothDocument> doc_files;
+private Map<File,DocumentStatus> doc_status;
 
 
 
@@ -75,6 +77,7 @@ FrothRepository()
 {
    all_names = null;
    doc_files = new HashMap<>();
+   doc_status = new HashMap<>();
    
    BassFactory.getFactory().addPopupHandler(this);
 }
@@ -159,7 +162,31 @@ private void addName(Element xml,List<BassName> rslt)
 @Override public void addButtons(BudaBubble bb,Point where,JPopupMenu menu,
       String fullname,BassName forname)
 {
+   if (forname == null) {
+      if (fullname.contains(":@#Specification.") && all_names != null) {
+         String fn = fullname;
+         int idx = fn.indexOf(":");
+         fn = fn.substring(idx+1);
+         for (BassName bn : all_names) {
+            FrothName fr = (FrothName) bn;
+            String frnm = fr.getFullName();
+            if (frnm.equals(fn)) {
+               forname = fr;
+               break;
+             }
+          }
+         // handle specification items here:  find proper name
+        
+       }
+    }
    if (forname instanceof FrothName) {
+      FrothName fn = (FrothName) forname;
+      File file = fn.getFile();
+      if (fn != null) {
+         checkStatus();
+         DocumentStatus dsts = doc_status.get(file);
+         IvyLog.logD("FROTH","Check status " + dsts);
+       }
       BoardLog.logD("FROTH","Add buttons " + fullname);
     }
 }
@@ -197,6 +224,51 @@ private FrothDocument getDocument(File f)
    return fd;
 }
 
+
+/********************************************************************************/
+/*                                                                              */
+/*      Determine what needs to be done and what can be done                    */
+/*                                                                              */
+/********************************************************************************/
+
+private void checkStatus()
+{
+   FrothFactory ff = FrothFactory.getFactory();
+   Element sts = ff.sendMessageAndWait("STATUS",null,null);
+   Map<File,DocumentStatus> rslt = new HashMap<>();
+   for (Element dxml : IvyXml.children(sts,"DOCUMENT")) {
+      DocumentStatus dsts = new DocumentStatus(dxml);
+      File f1 = new File(dsts.getDocument());
+      rslt.put(f1,dsts);
+    }
+   doc_status = rslt;
+}
+
+
+private class DocumentStatus {
+   
+   private String for_document;
+   private String from_document;
+   private long updated_time;
+   private long modified_time;
+   private String cur_status;
+   
+   DocumentStatus(Element xml) {
+      for_document = IvyXml.getAttrString(xml,"FILE");
+      from_document = IvyXml.getAttrString(xml,"FROM");
+      updated_time = IvyXml.getAttrLong(xml,"TIME");
+      modified_time = IvyXml.getAttrLong(xml,"MODIFIED",0);
+      cur_status = IvyXml.getAttrString(xml,"STATUS");
+    }
+   
+   String getDocument()                 { return for_document; }
+   String getFromDocument()             { return from_document; }
+   long getUpdatedTime()                { return updated_time; }
+   long getModifiedTime()               { return modified_time; }
+   String getStatus()                   { return cur_status; }
+   
+}       // end of inner class DocumentStatus
+
 /********************************************************************************/
 /*                                                                              */
 /*      Name for replository item                                               */
@@ -206,9 +278,10 @@ private FrothDocument getDocument(File f)
 private class FrothName extends BassNameBase {
    
    private Element base_xml;
-   
+   private boolean make_single;
    FrothName(Element xml) {
       base_xml = xml;
+      make_single = useAsSingle();
     }
    
    @Override public String getProject() {
@@ -216,17 +289,23 @@ private class FrothName extends BassNameBase {
     }        
    
    @Override public String getSymbolName()  {
-      return IvyXml.getAttrString(base_xml,"FULLNAME");
+      String fn = IvyXml.getAttrString(base_xml,"FULLNAME");
+      if (make_single) {
+         fn += "." + getLocalName();
+       }
+      return fn;
     }
    
    @Override public String getLocalName() {
-      if (IvyXml.getChild(base_xml,"ELEMENT") != null) {
+      if (make_single) {
          int lvl = getLevel();
          if (lvl == 0) return "< FILE >";
          else return "< SECTION >";
        }
       String lnm = IvyXml.getAttrString(base_xml,"LONGNAME");
       String nm = IvyXml.getAttrString(base_xml,"NAME");
+      int idx = nm.lastIndexOf(".");
+      if (idx > 0) nm = nm.substring(idx+1);
       if (lnm == null || lnm.isBlank()) return nm;
       return nm + " " + lnm;
     }
@@ -260,7 +339,7 @@ private class FrothName extends BassNameBase {
                try {
                   FrothSectionContent sc = new FrothSectionContent(fd,
                         sl,el);
-                 ta = new FrothSubDocument(fd,sc);
+                  ta = new FrothSubDocument(fd,sc);
                 }
                catch (BadLocationException e) {
                   BoardLog.logE("FROTH","Problem with section bounds",e);
@@ -269,7 +348,7 @@ private class FrothName extends BassNameBase {
              }
             if (ta == null) return null;
             FrothMDEditor me = new FrothMDEditor(ta);
-            return me.createBubble();
+            return me;
        }
       return null; 
     }
@@ -278,20 +357,32 @@ private class FrothName extends BassNameBase {
       return IvyXml.getAttrInt(base_xml,"LEVEL");
     }
    
+   File getFile() {
+      String fnm = IvyXml.getAttrString(base_xml,"FILE");
+      if (fnm == null) return null;
+      return new File(fnm);
+    }
+   
+   @Override public String getFullName() {
+      return IvyXml.getAttrString(base_xml,"FULLNAME");
+    }
+   
+   
    boolean useAsName() {
       int lvl = getLevel();
       if (lvl < 0 || lvl > 2) return false;
       
       if (getNameType() == BassNameType.FOAM_DOCUMENT) {
-         return false;
-       }
-      
-      // Only report leaf elements
-      if (IvyXml.getChild(base_xml,"ELEMENT") != null) {
-         return false;
+         File f = getFile();
+         if (f == null || f.isDirectory()) return false;
        }
       
       return true;
+    }
+   
+   boolean useAsSingle() {
+      if (IvyXml.getChild(base_xml,"ELEMENT") != null) return true;
+      return false;
     }
    
 }

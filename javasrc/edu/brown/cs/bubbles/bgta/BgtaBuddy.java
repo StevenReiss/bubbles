@@ -69,7 +69,6 @@ BgtaBuddy(String username,BgtaManager man,boolean hasbub)
    user_name = entry.getName();
    user_name = BGTA_BUDDY_PREFIX + user_name;
 
-
    the_manager = man;
    the_manager.addPresenceListener(this);
 

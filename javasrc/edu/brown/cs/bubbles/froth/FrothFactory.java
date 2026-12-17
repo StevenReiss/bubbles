@@ -143,7 +143,7 @@ Element sendMessageAndWait(String cmd,CommandArgs args,String cnts)
    MintControl mc = bs.getMintControl();  
    
    String msg = getMessage(cmd,args,cnts);
-   IvyLog.logD("FROTH","Sending message: " + msg);
+   BoardLog.logD("FROTH","Sending message: " + msg);
    
    MintDefaultReply rply = new MintDefaultReply();
    
@@ -151,7 +151,7 @@ Element sendMessageAndWait(String cmd,CommandArgs args,String cnts)
    
    Element rslt = rply.waitForXml();
    
-   IvyLog.logD("FROTH","Reply from FOAM: " + 
+   BoardLog.logD("FROTH","Reply from FOAM: " + 
          IvyXml.convertXmlToString(rslt));
    
    return rslt;

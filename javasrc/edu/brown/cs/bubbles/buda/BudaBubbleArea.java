@@ -394,6 +394,7 @@ public void removeCurrentBubble(MouseEvent e)
       bb = (BudaBubble) c;
     }
    else if (!(c instanceof NoBubble)) {
+      BoardLog.logD("BUDA","Create internal bubble");
       c = BudaBubble.createInternalBubble(c);
       fixed = true;
       bb = (BudaBubble) c;

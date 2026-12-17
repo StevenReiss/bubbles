@@ -546,6 +546,9 @@ private void createBubble(BassName bn,int ypos)
           }
        }
     }
+   catch (Throwable t) {
+      BoardLog.logE("BASS","Problem creating bubble",t);
+    }
    finally { BowiFactory.stopTask(); }
 }
 
