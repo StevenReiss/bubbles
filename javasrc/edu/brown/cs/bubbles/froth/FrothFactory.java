@@ -50,6 +50,8 @@ public final class FrothFactory implements FrothConstants
 /*                                                                              */
 /********************************************************************************/
 
+private FrothSyncManager sync_manager;
+
 private static FrothFactory the_factory = null;
 
 
@@ -74,6 +76,8 @@ private FrothFactory()
 {
    BoardSetup bs = BoardSetup.getSetup();
    if (bs.getLanguage() != BoardLanguage.FOAM) return;
+   
+   sync_manager = new FrothSyncManager();
    
    MintControl mc = bs.getMintControl(); 
    mc.register("<FOAMREPLY RID='_VAR_0' />",new FoamReplyHandler());
@@ -115,6 +119,18 @@ public static void initialize(BudaRoot root)
          BudaConstants.SearchType.SEARCH_EXPLORER,fr); 
 }
 
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Access methods                                                          */
+/*                                                                              */
+/********************************************************************************/
+
+FrothSyncManager getSyncManager()
+{
+   return sync_manager;
+}
 
 
 /********************************************************************************/

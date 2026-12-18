@@ -107,7 +107,9 @@ private void ensureRunning()
    String ws = system_properties.getProperty(BOARD_PROP_WORKSPACE);
    
    File wd = new File(bs.getDefaultWorkspace());
-   File logf = new File(wd,"foam.log");
+   File lwd = new File(wd,"logs");
+   if (!lwd.exists() || !wd.isDirectory()) lwd = wd;
+   File logf = new File(lwd,"foam.log");
    logf.delete();
    
    File jarfile = getFoamBinary();

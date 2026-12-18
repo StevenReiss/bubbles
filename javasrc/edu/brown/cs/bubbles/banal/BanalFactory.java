@@ -226,7 +226,9 @@ void startBanalServer()
       args.add(bs.getMintName());
     
       File wd = new File(bs.getDefaultWorkspace());
-      File logf = new File(wd,"banal.log");
+      File lwd = new File(wd,"logs");
+      if (!lwd.exists() || !wd.isDirectory()) lwd = wd;
+      File logf = new File(lwd,"banal.log");
       args.add("-L");
       args.add(logf.getPath());
       args.add("-D");

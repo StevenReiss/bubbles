@@ -119,6 +119,10 @@ private void setupLogger()
       case SERVER :
          String wsn = bp.getProperty(BOARD_PROP_WORKSPACE);
          if (wsn != null) wsd = new File(wsn);
+         if (wsd != null) {
+            File f4 = new File(wsd,"logs");
+            if (f4.exists() && f4.isDirectory()) wsd = f4;
+          }
          if (wsd != null && !wsd.exists()) {
             f1 = BoardSetup.getPropertyBase();
             f2 = new File(f1,"logs");

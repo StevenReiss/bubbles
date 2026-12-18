@@ -148,6 +148,12 @@ public BedrockPlugin()
     }
 
    IWorkspace ws = ResourcesPlugin.getWorkspace();
+   IPath dir = ws.getRoot().getLocation();
+   IPath dir1 = dir.append("logs");
+   File dir1f = dir1.toFile();
+   if (!dir1f.exists() || !dir1f.isDirectory()) {
+      dir1 = dir;
+    }
 
    if (log_file == null) {
       try {
@@ -156,7 +162,7 @@ public BedrockPlugin()
          for (int i = 0; i < 20; ++i) {
             if (i == 0) logfile = "bedrock_log.log";
             else logfile = "bedrock_log_" + i + ".log";
-            File lf = new File(ws.getRoot().getLocation().append(logfile).toOSString());
+            File lf = new File(dir1.append(logfile).toOSString());
             if (!lf.exists()) break;
             if (now - lf.lastModified() > 5000) break;
          }

@@ -175,14 +175,14 @@ private void addName(Element xml,List<BassName> rslt)
                break;
              }
           }
-         // handle specification items here:  find proper name
-        
        }
     }
    if (forname instanceof FrothName) {
       FrothName fn = (FrothName) forname;
       File file = fn.getFile();
       if (fn != null) {
+         FrothFactory ff = FrothFactory.getFactory();
+         FrothSyncManager sm = ff.getSyncManager();
          checkStatus();
          DocumentStatus dsts = doc_status.get(file);
          IvyLog.logD("FROTH","Check status " + dsts);
@@ -268,6 +268,9 @@ private class DocumentStatus {
    String getStatus()                   { return cur_status; }
    
 }       // end of inner class DocumentStatus
+
+
+
 
 /********************************************************************************/
 /*                                                                              */

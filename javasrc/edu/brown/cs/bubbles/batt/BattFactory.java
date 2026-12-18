@@ -532,7 +532,9 @@ void startBattServer()
    MintControl mc = bs.getMintControl();
    
    File wd = new File(bs.getDefaultWorkspace());
-   File logf = new File(wd,"batt.log");
+   File lwd = new File(wd,"logs");
+   if (!lwd.exists() || !wd.isDirectory()) lwd = wd;
+   File logf = new File(lwd,"batt.log");
    logf.delete();
 
    synchronized (this) {
