@@ -44,6 +44,7 @@ class FrothSyncManager implements FrothConstants
 
 private Map<String,DocumentInfo> doc_map;
 private Map<File,DocumentStatus> doc_status;
+private boolean update_status;
 
 
 /********************************************************************************/
@@ -56,9 +57,24 @@ FrothSyncManager()
 {
    doc_map = null;
    doc_status = null;
+   update_status = true;
    SpecLoader sl = new SpecLoader();
    sl.start();
 }
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Access methods                                                          */
+/*                                                                              */
+/********************************************************************************/
+
+void clearStatus()
+{
+   update_status = true;
+}
+
 
 
 /********************************************************************************/
@@ -69,9 +85,23 @@ FrothSyncManager()
 
 void addButtons(File fn,String name)
 {
-   updateStatus();
+   checkStatus();
+   // find DocumentInfo for item
+   // For each TO item
+   //     if to does not exist, add GENEREATE button
+   //     if to is out of date, add UPDATE button
+   // For each FROM item
+   //     if this item is newer, add REVISE button
 }
 
+
+
+private void checkStatus()
+{
+   if (update_status || doc_status == null) {
+      updateStatus();
+    }
+}
 
 
 private void updateStatus()

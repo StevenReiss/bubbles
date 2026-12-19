@@ -38,6 +38,7 @@ import edu.brown.cs.ivy.mint.MintDefaultReply;
 import edu.brown.cs.ivy.mint.MintHandler;
 import edu.brown.cs.ivy.mint.MintMessage;
 import edu.brown.cs.ivy.xml.IvyXml;
+import edu.brown.cs.ivy.xml.IvyXmlWriter;
 import edu.brown.cs.ivy.mint.MintConstants.CommandArgs;
 
 public final class FrothFactory implements FrothConstants
@@ -215,7 +216,25 @@ private final class FoamReplyHandler implements MintHandler {
 private final class FoamMessageHandler implements MintHandler {
    
    @Override public void receive(MintMessage msg,MintArguments args) {
-      msg.replyTo();
+      String cmd = args.getArgument(0);
+      IvyXmlWriter xw = new IvyXmlWriter();
+      switch (cmd) {
+         case "UPDATE" :
+            // handle update
+            break;
+         default :
+            BoardLog.logE("FROTH","Unknown command from FOAM: " + cmd);
+            break;
+       }
+      
+      String rply = xw.toString();
+      xw.close();
+      if (rply.isBlank()) {
+         msg.replyTo();
+       }
+      else {
+         msg.replyTo(rply);
+       }
     }
 
 }       // end of inner class FoamReply

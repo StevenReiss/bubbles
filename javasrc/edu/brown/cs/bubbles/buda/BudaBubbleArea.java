@@ -3552,14 +3552,14 @@ private class AutoScroller extends javax.swing.Timer implements ActionListener
 
    AutoScroller() {
       super(AUTOSCROLL_DELAY,null);
-
+   
       delta_x = 0;
       delta_y = 0;
-
+   
       addActionListener(this);
       setActionCommand("AUTOSCROLL");
       setRepeats(true);
-
+   
       setInitialDelay(AUTOSCROLL_INITIAL_DELAY);
     }
 
