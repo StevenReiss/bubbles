@@ -95,6 +95,19 @@ bubbles.csh		      # this installs the plugin: leave out for now
 if ($status > 0) exit;
 popd
 
+if ( -e ../foam ) then
+   # do nothing
+else
+   pushd $PRO
+   git clone https://github.com/StevenReiss/foam
+endif
+
+pushd foam
+git pull
+if ($status > 0) exit;
+ant
+popd
+
 pushd bubbles
 git pull
 if ($status > 0) exit;

@@ -24,10 +24,16 @@ package edu.brown.cs.bubbles.froth;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+
+import javax.swing.JPopupMenu;
 
 import org.w3c.dom.Element;
 
+import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.bump.BumpClient;
 import edu.brown.cs.ivy.xml.IvyXml;
@@ -83,15 +89,52 @@ void clearStatus()
 /*                                                                              */
 /********************************************************************************/
 
-void addButtons(File fn,String name)
+void addButtons(File file,String name,JPopupMenu menu)
 {
+   if (file == null) return;
+   
+   BoardLog.logD("FROTH","Add buttons " + name);
+   
    checkStatus();
-   // find DocumentInfo for item
-   // For each TO item
-   //     if to does not exist, add GENEREATE button
-   //     if to is out of date, add UPDATE button
-   // For each FROM item
-   //     if this item is newer, add REVISE button
+   DocumentStatus ds = doc_status.get(file);
+   if (ds == null) return;
+   String typ = ds.getType();
+   DocumentInfo di = doc_map.get(typ);
+   if (di == null) return;
+   Set<String> totypes = di.getToTypes();
+   Set<String> fromtypes = di.getFromTypes();
+   Map<String,Boolean> fnd = new HashMap<>();
+   for (DocumentStatus doc : doc_status.values()) {
+      if (totypes.contains(doc.getType())) {
+         fnd.put(doc.getType(),true);
+         if (doc.getUpdatedTime() < ds.getUpdatedTime()) {
+            BoardLog.logD("FROTH","Update " + doc.getDocument() + " from " +
+                  ds.getDocument());
+          }
+       }
+    }
+   for (String ttyp : totypes) {
+      if (fnd.get(ttyp) != Boolean.TRUE) {
+         BoardLog.logD("FROTH","Create" + ttyp + " from " +
+               ds.getDocument());
+       }
+    }
+   fnd.clear();
+   for (DocumentStatus doc : doc_status.values()) {
+      if (fromtypes.contains(doc.getType())) {
+         fnd.put(doc.getType(),true);
+         if (doc.getUpdatedTime() < ds.getUpdatedTime()) {
+            BoardLog.logD("FROTH","Recreate" + doc.getDocument() + " from " +
+                  ds.getDocument());
+          }
+       }
+    }
+   for (String ttyp : fromtypes) {
+      if (fnd.get(ttyp) != Boolean.TRUE) {
+         BoardLog.logD("FROTH","Reverse Create" + ttyp + " from " +
+               ds.getDocument());
+       }
+    }
 }
 
 
@@ -187,6 +230,31 @@ private class DocumentInfo {
       String fnm = IvyXml.getAttrString(base_xml,"NAME");
       fnm = fnm.replace("/",File.separator);
       return new File(ws,fnm);
+    }
+   
+   Set<String> getToTypes() {
+      Set<String> typs = new TreeSet<>();
+      for (Element telt : IvyXml.children(base_xml,"TO")) {
+         String typ = IvyXml.getAttrString(telt,"TYPE");
+         typs.add(typ);
+       }
+      return typs;
+    }
+   
+   Set<String> getFromTypes() {
+      Set<String> typs = new TreeSet<>();
+      for (DocumentInfo di : doc_map.values()) {
+         if (di == this) continue;
+         String typ = getType();
+         for (Element telt : IvyXml.children(di.base_xml,"TO")) {
+            if (IvyXml.getAttrBool(telt,"REVERSIBLE")) {
+               if (IvyXml.getAttrString(telt,"TYPE").equals(typ)) {
+                  typs.add(di.getType());
+                }
+             }
+          }
+       }
+      return typs;
     }
 
 }

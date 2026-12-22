@@ -168,7 +168,7 @@ Element sendMessageAndWait(String cmd,CommandArgs args,String cnts)
    
    Element rslt = rply.waitForXml();
    
-   BoardLog.logD("FROTH","Reply from FOAM: " + 
+   BoardLog.logD("FROTH","Reply from FOAM " + cmd + ": " + 
          IvyXml.convertXmlToString(rslt));
    
    return rslt;

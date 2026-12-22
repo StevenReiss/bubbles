@@ -492,7 +492,7 @@ String [] BOARD_RESOURCE_PROPS =  new String [] {
    "Bueno.java.props", "Bueno.props",
    "Bvcr.props",
    "Batt.props", "Bedu.props", "Bnote.props", "Bbook.props",
-   "Buda.js.props","Buda.dart.props","Buda.props",
+   "Buda.js.props","Buda.dart.props","Buda.foam.props","Buda.props",
    "Bandaid.props","Barr.props","Bass.props",
    "Bdoc.java.props","Bdoc.props",
    "Bhelp.props", "Bwiz.props", "Buss.props",

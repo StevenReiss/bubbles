@@ -69,6 +69,11 @@ git commit -a
 git push
 popd
 
+pushd foam
+git commit -a
+git push
+popd
+
 pushd bubbles
 git commit -a
 git push

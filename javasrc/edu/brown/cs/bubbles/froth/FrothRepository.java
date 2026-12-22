@@ -46,7 +46,6 @@ import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.bump.BumpClient;
 import edu.brown.cs.ivy.file.IvyFile;
-import edu.brown.cs.ivy.file.IvyLog;
 import edu.brown.cs.ivy.xml.IvyXml;
 import edu.brown.cs.bubbles.bass.BassConstants.BassPopupHandler;
 
@@ -63,7 +62,6 @@ class FrothRepository implements FrothConstants, BassConstants,
 
 private List<BassName> all_names;
 private Map<File,FrothDocument> doc_files;
-private Map<File,DocumentStatus> doc_status;
 
 
 
@@ -77,7 +75,6 @@ FrothRepository()
 {
    all_names = null;
    doc_files = new HashMap<>();
-   doc_status = new HashMap<>();
    
    BassFactory.getFactory().addPopupHandler(this);
 }
@@ -179,15 +176,9 @@ private void addName(Element xml,List<BassName> rslt)
     }
    if (forname instanceof FrothName) {
       FrothName fn = (FrothName) forname;
-      File file = fn.getFile();
-      if (fn != null) {
-         FrothFactory ff = FrothFactory.getFactory();
-         FrothSyncManager sm = ff.getSyncManager();
-         checkStatus();
-         DocumentStatus dsts = doc_status.get(file);
-         IvyLog.logD("FROTH","Check status " + dsts);
-       }
-      BoardLog.logD("FROTH","Add buttons " + fullname);
+      FrothFactory ff = FrothFactory.getFactory();
+      FrothSyncManager sm = ff.getSyncManager();
+      sm.addButtons(fn.getFile(),fn.getFullName(),menu);
     }
 }
 
@@ -230,48 +221,6 @@ private FrothDocument getDocument(File f)
 /*      Determine what needs to be done and what can be done                    */
 /*                                                                              */
 /********************************************************************************/
-
-private void checkStatus()
-{
-   FrothFactory ff = FrothFactory.getFactory();
-   Element sts = ff.sendMessageAndWait("STATUS",null,null);
-   Map<File,DocumentStatus> rslt = new HashMap<>();
-   for (Element dxml : IvyXml.children(sts,"DOCUMENT")) {
-      DocumentStatus dsts = new DocumentStatus(dxml);
-      File f1 = new File(dsts.getDocument());
-      rslt.put(f1,dsts);
-    }
-   doc_status = rslt;
-}
-
-
-private class DocumentStatus {
-   
-   private String for_document;
-   private String from_document;
-   private long updated_time;
-   private long modified_time;
-   private String cur_status;
-   
-   DocumentStatus(Element xml) {
-      for_document = IvyXml.getAttrString(xml,"FILE");
-      from_document = IvyXml.getAttrString(xml,"FROM");
-      updated_time = IvyXml.getAttrLong(xml,"TIME");
-      modified_time = IvyXml.getAttrLong(xml,"MODIFIED",0);
-      cur_status = IvyXml.getAttrString(xml,"STATUS");
-    }
-   
-   String getDocument()                 { return for_document; }
-   String getFromDocument()             { return from_document; }
-   long getUpdatedTime()                { return updated_time; }
-   long getModifiedTime()               { return modified_time; }
-   String getStatus()                   { return cur_status; }
-   
-}       // end of inner class DocumentStatus
-
-
-
-
 /********************************************************************************/
 /*                                                                              */
 /*      Name for replository item                                               */
