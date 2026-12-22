@@ -100,6 +100,7 @@ if ( -e ../foam ) then
 else
    pushd $PRO
    git clone https://github.com/StevenReiss/foam
+   popd
 endif
 
 pushd foam
