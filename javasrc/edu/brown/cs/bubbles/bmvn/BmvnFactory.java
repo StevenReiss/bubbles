@@ -64,8 +64,7 @@ private static BmvnFactory      the_factory = null;
 
 private static final String [] ROOT_FILES = {
    ".git", ".svn", ".uid", "CVS",".github",
-   ".bubblesignore",
-
+   ".bubblesignore",".bubblesroot",
 };
 
 
@@ -202,6 +201,13 @@ private final class ModelSetup implements Runnable {
          File f0 = new File(f,rnm);
          if (f0.exists()) return true;
        }
+   // if (f.isDirectory() && f.exists()) {
+   //    for (File f1 : f.listFiles()) {
+   //       if (f1.getName().endsWith(".git")) {
+   //          return true;
+   //        }
+   //     }
+   //  }
       return false;
     }
    

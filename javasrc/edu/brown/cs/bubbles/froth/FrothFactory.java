@@ -52,6 +52,7 @@ public final class FrothFactory implements FrothConstants
 /********************************************************************************/
 
 private FrothSyncManager sync_manager;
+private FrothRepository froth_repo;
 
 private static FrothFactory the_factory = null;
 
@@ -83,6 +84,12 @@ private FrothFactory()
    MintControl mc = bs.getMintControl(); 
    mc.register("<FOAMREPLY RID='_VAR_0' />",new FoamReplyHandler());
    mc.register("<FOAMEXEC DO='_VAR_0' />",new FoamMessageHandler());
+   
+   froth_repo = new FrothRepository();
+   BassFactory.registerRepository(
+         BudaConstants.SearchType.SEARCH_CODE,froth_repo);
+   BassFactory.registerRepository(
+         BudaConstants.SearchType.SEARCH_EXPLORER,froth_repo); 
 }
 
 
@@ -113,11 +120,11 @@ public static void initialize(BudaRoot root)
    // BudaRoot.addBubbleConfigurator("FROTH",new FrothConfiguator());
    // BudaRoot.registerNewButton(...)
    
-   FrothRepository fr = new FrothRepository();
+   FrothFactory ff = getFactory();
    BassFactory.registerRepository(
-         BudaConstants.SearchType.SEARCH_CODE,fr);
+         BudaConstants.SearchType.SEARCH_CODE,ff.froth_repo);
    BassFactory.registerRepository(
-         BudaConstants.SearchType.SEARCH_EXPLORER,fr); 
+         BudaConstants.SearchType.SEARCH_EXPLORER,ff.froth_repo); 
 }
 
 
@@ -217,10 +224,17 @@ private final class FoamMessageHandler implements MintHandler {
    
    @Override public void receive(MintMessage msg,MintArguments args) {
       String cmd = args.getArgument(0);
+      Element xml = msg.getXml();
       IvyXmlWriter xw = new IvyXmlWriter();
       switch (cmd) {
-         case "UPDATE" :
-            // handle update
+         case "UPDATED" :
+            String file = IvyXml.getAttrString(xml,"FILE");
+            String type = IvyXml.getAttrString(xml,"TYPE");
+            String base = IvyXml.getAttrString(xml,"BASE");
+            BoardLog.logD("FROTH","Handle update " + file + " " +
+                  type + " " + base);
+            sync_manager.clearStatus();
+            froth_repo.reloadRepository();
             break;
          default :
             BoardLog.logE("FROTH","Unknown command from FOAM: " + cmd);

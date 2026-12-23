@@ -207,12 +207,10 @@ void handleErrors(String proj,File forfile,String cat,int eid,Element ep)
       File f;
       f = problem_handlers.get(bph);
       if (f == null && !problem_handlers.containsKey(bph)) continue;
-      int ct = 0;
       if (deled != null) {
          for (BumpProblemImpl bp : deled) {
             if (fileMatch(f,bp)) {
                bph.handleProblemRemoved(bp);
-               ++ct;
              }
           }
        }
@@ -220,12 +218,10 @@ void handleErrors(String proj,File forfile,String cat,int eid,Element ep)
          for (BumpProblemImpl bp : added) {
             if (fileMatch(f,bp)) {
                bph.handleProblemAdded(bp);
-               ++ct;
              }
           }
        }
-//    if (ct > 0) bph.handleProblemsDone();
-      BoardLog.logD("BUMP","FINISHED WITH PROBLEMS " + ct + " " + forfile + " " + bph);
+//    BoardLog.logD("BUMP","FINISHED WITH PROBLEMS " + forfile + " " + bph);
       bph.handleProblemsDone();
     }
 }

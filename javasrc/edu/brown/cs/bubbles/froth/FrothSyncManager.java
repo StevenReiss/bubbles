@@ -22,13 +22,18 @@
 
 package edu.brown.cs.bubbles.froth;
 
+import java.awt.event.ActionEvent;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 
+import javax.swing.AbstractAction;
+import javax.swing.Action;
 import javax.swing.JPopupMenu;
 
 import org.w3c.dom.Element;
@@ -36,6 +41,7 @@ import org.w3c.dom.Element;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.bump.BumpClient;
+import edu.brown.cs.ivy.mint.MintConstants.CommandArgs;
 import edu.brown.cs.ivy.xml.IvyXml;
 
 class FrothSyncManager implements FrothConstants
@@ -101,21 +107,31 @@ void addButtons(File file,String name,JPopupMenu menu)
    String typ = ds.getType();
    DocumentInfo di = doc_map.get(typ);
    if (di == null) return;
-   Set<String> totypes = di.getToTypes();
+   Map<String,List<String>> totypes = di.getToTypes();
    Set<String> fromtypes = di.getFromTypes();
    Map<String,Boolean> fnd = new HashMap<>();
    for (DocumentStatus doc : doc_status.values()) {
-      if (totypes.contains(doc.getType())) {
+      List<String> makes = totypes.get(doc.getType());
+      if (makes != null) {
          fnd.put(doc.getType(),true);
-         if (doc.getUpdatedTime() < ds.getUpdatedTime()) {
-            BoardLog.logD("FROTH","Update " + doc.getDocument() + " from " +
-                  ds.getDocument());
+         if (!makes.isEmpty()) {
+            if (doc.getUpdatedTime() < ds.getUpdatedTime()) {
+               BoardLog.logD("FROTH","Update " + doc.getDocument() + " from " +
+                     ds.getDocument());
+               menu.add(new UpdateAction("Update",
+                     ds.getType(),doc.getType(),
+                     makes,true));
+             }
           }
        }
     }
-   for (String ttyp : totypes) {
-      if (fnd.get(ttyp) != Boolean.TRUE) {
-         BoardLog.logD("FROTH","Create" + ttyp + " from " +
+   for (Map.Entry<String,List<String>> ent : totypes.entrySet()) {
+      String ttyp = ent.getKey();
+      if (fnd.get(ttyp) != Boolean.TRUE && !ent.getValue().isEmpty()) {
+         menu.add(new UpdateAction("Create",
+               ds.getType(),ttyp,
+               ent.getValue(),false));
+         BoardLog.logD("FROTH","Create " + ent.getValue() + " from " +
                ds.getDocument());
        }
     }
@@ -124,6 +140,9 @@ void addButtons(File file,String name,JPopupMenu menu)
       if (fromtypes.contains(doc.getType())) {
          fnd.put(doc.getType(),true);
          if (doc.getUpdatedTime() < ds.getUpdatedTime()) {
+            List<String> dtyps = List.of(doc.getType());
+            menu.add(new UpdateAction("Recreate",ds.getType(),doc.getType(),
+                  dtyps,true));
             BoardLog.logD("FROTH","Recreate" + doc.getDocument() + " from " +
                   ds.getDocument());
           }
@@ -131,6 +150,9 @@ void addButtons(File file,String name,JPopupMenu menu)
     }
    for (String ttyp : fromtypes) {
       if (fnd.get(ttyp) != Boolean.TRUE) {
+         List<String> dtyps = List.of(ttyp);
+         menu.add(new UpdateAction("Create",ds.getType(),
+               ttyp,dtyps,false));
          BoardLog.logD("FROTH","Reverse Create" + ttyp + " from " +
                ds.getDocument());
        }
@@ -206,6 +228,52 @@ private void loadSpecificationData()
 
 
 
+
+/********************************************************************************/
+/*                                                                              */
+/*      Update action                                                           */
+/*                                                                              */
+/********************************************************************************/
+
+private class UpdateAction extends AbstractAction {
+   
+   private String source_name;
+   private String target_name;
+   private String action_name;
+   private String target_desc;
+   private boolean keep_orig;
+   
+   UpdateAction(String act,String src,String tgt,List<String> tgts,boolean preserve) {
+      super("Update");
+      source_name = src;
+      target_name = tgt;
+      action_name = act;
+      keep_orig = preserve;
+      StringBuffer buf = new StringBuffer();
+      for (String s : tgts) {
+         if (!buf.isEmpty()) buf.append(" & ");
+         buf.append(s);
+       }
+      target_desc = buf.toString();
+      String name = action_name + " " + target_desc + " from " + source_name;
+      putValue(Action.NAME,name);
+    }
+   
+   @Override public void actionPerformed(ActionEvent evt) {
+      FrothFactory ff = FrothFactory.getFactory();
+      CommandArgs args = new CommandArgs("SOURCE",source_name,
+            "TARGET",target_name,
+            "PRESERVE",keep_orig);
+      Element rslt = ff.sendMessageAndWait("UPDATE",args,null);
+      // might want to get RID from result and act when it comes in 
+      BoardLog.logD("FROTH","Update reply from FOAM: " + IvyXml.convertXmlToString(rslt));
+    }
+   
+   
+   
+}
+
+
 /********************************************************************************/
 /*                                                                              */
 /*      DocumentInfo -- inforrmation about a type of specification documnent    */
@@ -232,11 +300,27 @@ private class DocumentInfo {
       return new File(ws,fnm);
     }
    
-   Set<String> getToTypes() {
-      Set<String> typs = new TreeSet<>();
+   Map<String,List<String>> getToTypes() {
+      Map<String,List<String>> typs = new TreeMap<>();
       for (Element telt : IvyXml.children(base_xml,"TO")) {
          String typ = IvyXml.getAttrString(telt,"TYPE");
-         typs.add(typ);
+         String with = IvyXml.getAttrString(telt,"WITH");
+         List<String> elts = typs.get(typ);
+         if (elts == null) {
+            elts = new ArrayList<>();
+            typs.put(typ,elts);
+          }
+         if (with == null) {
+            elts.add(typ);
+          }
+         else {
+            List<String> welts = typs.get(with);
+            if (welts == null) {
+               welts = new ArrayList<>();
+               typs.put(with,welts);
+             }
+            welts.add(typ);
+          }
        }
       return typs;
     }
