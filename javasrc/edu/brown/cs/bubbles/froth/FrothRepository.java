@@ -117,23 +117,24 @@ private List<BassName> loadNames(Element nxml)
 {
    List<BassName> rslt = new ArrayList<>();
    
-   addName(nxml,rslt);
+   addName(nxml,rslt,1);
    
    return rslt;
 }
 
 
-private void addName(Element xml,List<BassName> rslt)
+private void addName(Element xml,List<BassName> rslt,int idx)
 {
    if (IvyXml.isElement(xml,"ELEMENT")) {
-      FrothName fn = new FrothName(xml);
+      FrothName fn = new FrothName(xml,idx);
       if (fn.useAsName()) {
          rslt.add(fn);
        }
     }
    
+   int cidx = 1;
    for (Element cxml : IvyXml.children(xml,"ELEMENT")) {
-      addName(cxml,rslt);
+      addName(cxml,rslt,++cidx);
     }
 }
 
@@ -215,12 +216,6 @@ private FrothDocument getDocument(File f)
    return fd;
 }
 
-
-/********************************************************************************/
-/*                                                                              */
-/*      Determine what needs to be done and what can be done                    */
-/*                                                                              */
-/********************************************************************************/
 /********************************************************************************/
 /*                                                                              */
 /*      Name for replository item                                               */
@@ -231,9 +226,13 @@ private class FrothName extends BassNameBase {
    
    private Element base_xml;
    private boolean make_single;
-   FrothName(Element xml) {
+   private int  element_index;
+   
+   FrothName(Element xml,int idx) {
       base_xml = xml;
       make_single = useAsSingle();
+      if (make_single) element_index = 0;
+      else element_index = idx;
     }
    
    @Override public String getProject() {
@@ -278,17 +277,24 @@ private class FrothName extends BassNameBase {
       String fnm = IvyXml.getAttrString(base_xml,"FILE");
       if (fnm == null) return null;
       File f = new File(fnm);
+      RSyntaxDocument ta = null;
       
+      int indlvl = 2;
       switch (getNameType()) {
+         case FOAM_FEATURES :
+         case FOAM_REQUIREMENTS :
+            indlvl = 1;
+            // $FALL-THROUGH$
          case FOAM_ARCHITECTURE :
          case FOAM_DESCRIPTION :
          case FOAM_OVERVIEW :
             FrothDocument fd = getDocument(f);
-            RSyntaxDocument ta = fd;
-            if (getLevel() > 1) {
+            ta = fd;
+            if (getLevel() >= indlvl) {
                int sl = IvyXml.getAttrInt(base_xml,"STARTLINE");
                int el = IvyXml.getAttrInt(base_xml,"ENDLINE");
                try {
+                  // might need ForthIndentContent here
                   FrothSectionContent sc = new FrothSectionContent(fd,
                         sl,el);
                   ta = new FrothSubDocument(fd,sc);
@@ -298,11 +304,14 @@ private class FrothName extends BassNameBase {
                 }
                // create subsection
              }
-            if (ta == null) return null;
-            FrothMDEditor me = new FrothMDEditor(ta);
-            return me;
        }
-      return null; 
+      if (ta == null) return null;
+      FrothMDEditor me = new FrothMDEditor(ta);
+      return me;
+    }
+   
+   @Override public int getSortPriority() {
+      return 200 + element_index;
     }
    
    int getLevel() {
@@ -333,7 +342,11 @@ private class FrothName extends BassNameBase {
     }
    
    boolean useAsSingle() {
-      if (IvyXml.getChild(base_xml,"ELEMENT") != null) return true;
+      Element cxml = IvyXml.getChild(base_xml,"ELEMENT");
+      if (cxml != null) {
+         int clvl = IvyXml.getAttrInt(cxml,"LEVEL");
+         if (clvl >= 0  && clvl <= 2) return true;
+       }
       return false;
     }
    

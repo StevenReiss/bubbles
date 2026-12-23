@@ -931,7 +931,6 @@ private static class Branch extends BassTreeImpl {
           }
        }
    
-   
       TreeLeaf tl = parent.insertChild(bn);
       ++leaf_count;
    
