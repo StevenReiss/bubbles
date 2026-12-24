@@ -104,6 +104,7 @@ FrothRepository()
 
 @Override public void reloadRepository()
 {
+   BoardLog.logD("FROTH","Reload repository");
    BumpClient bc = BumpClient.getBump();
    bc.waitForIDE(BoardSetup.getSetup());
    FrothFactory ff = FrothFactory.getFactory();
