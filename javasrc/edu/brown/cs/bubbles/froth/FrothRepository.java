@@ -29,6 +29,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.swing.Icon;
 import javax.swing.JPopupMenu;
 import javax.swing.text.BadLocationException;
 
@@ -41,16 +42,18 @@ import edu.brown.cs.bubbles.bass.BassFactory;
 import edu.brown.cs.bubbles.bass.BassName;
 import edu.brown.cs.bubbles.bass.BassNameBase;
 import edu.brown.cs.bubbles.bass.BassConstants.BassUpdatableRepository;
+import edu.brown.cs.bubbles.board.BoardImage;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.buda.BudaBubble;
 import edu.brown.cs.bubbles.bump.BumpClient;
 import edu.brown.cs.ivy.file.IvyFile;
 import edu.brown.cs.ivy.xml.IvyXml;
+import edu.brown.cs.bubbles.bass.BassConstants.BassFlagger;
 import edu.brown.cs.bubbles.bass.BassConstants.BassPopupHandler;
 
 class FrothRepository implements FrothConstants, BassConstants,
-      BassUpdatableRepository, BassPopupHandler
+      BassUpdatableRepository, BassPopupHandler, BassFlagger
 {
 
 
@@ -217,6 +220,27 @@ private FrothDocument getDocument(File f)
    return fd;
 }
 
+
+/********************************************************************************/
+/*                                                                              */
+/*      Handle flags                                                            */
+/*                                                                              */
+/********************************************************************************/
+
+@Override public BassFlag getFlagForName(BassName bnm,String fnm)
+{
+   if (bnm instanceof net.sf.saxon.expr.JPConverter.FromQName) {
+      FrothName fn = (FrothName) bnm;
+      FrothFactory ff = FrothFactory.getFactory();
+      FrothSyncManager sm = ff.getSyncManager();
+      sm.getFlagForName(fn.getFile(),fn.getFullName());
+    }
+      
+   return null;
+}
+
+
+
 /********************************************************************************/
 /*                                                                              */
 /*      Name for replository item                                               */
@@ -270,6 +294,10 @@ private class FrothName extends BassNameBase {
    
    @Override public BassNameType getNameType() {
       return IvyXml.getAttrEnum(base_xml,"BASSTYPE",BassNameType.NONE);
+    }
+   
+   @Override public Icon getDisplayIcon() {
+      return BoardImage.getIcon("spec-doc");
     }
    
    @Override public BudaBubble createBubble() { 

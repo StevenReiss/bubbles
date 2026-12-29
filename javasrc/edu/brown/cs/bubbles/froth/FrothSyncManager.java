@@ -38,6 +38,7 @@ import javax.swing.JPopupMenu;
 
 import org.w3c.dom.Element;
 
+import edu.brown.cs.bubbles.bass.BassConstants.BassFlag;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.bump.BumpClient;
@@ -111,6 +112,7 @@ void addButtons(File file,String name,JPopupMenu menu)
    Set<String> fromtypes = di.getFromTypes();
    Map<String,Boolean> fnd = new HashMap<>();
    for (DocumentStatus doc : doc_status.values()) {
+      if (doc.getStatus().equals("EMPTY")) continue; 
       List<String> makes = totypes.get(doc.getType());
       if (makes != null) {
          fnd.put(doc.getType(),true);
@@ -179,7 +181,38 @@ private void updateStatus()
       File f1 = new File(dsts.getDocument());
       rslt.put(f1,dsts);
     }
+   
+   for (DocumentStatus dsts : rslt.values()) {
+      if (dsts.getStatus().equals("EMPTY")) continue;
+      DocumentInfo di = doc_map.get(dsts.getType());
+      if (di == null) continue;
+     
+      
+    }
    doc_status = rslt;
+}
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Handle flags                                                            */
+/*                                                                              */
+/********************************************************************************/
+
+BassFlag getFlagForName(File file,String name)
+{
+   if (file == null) return null;
+   
+   BoardLog.logD("FROTH","Get flags for " + name);
+   
+   checkStatus();
+   DocumentStatus ds = doc_status.get(file);
+   if (ds == null) return null;
+   
+   // get status 
+   
+   return null;
 }
 
 

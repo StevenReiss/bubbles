@@ -581,7 +581,7 @@ private static class SearchProblemFlags implements BassFlagger, BumpProblemHandl
    @Override public synchronized BassFlag getFlagForName(BassName bnm,String nm) {
       if (flag_map == null) computeFlagMap();
       ProblemFlag pf = flag_map.get(nm);
-
+   
       return pf;
     }
 

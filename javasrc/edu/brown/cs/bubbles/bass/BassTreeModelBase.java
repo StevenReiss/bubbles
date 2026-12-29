@@ -280,6 +280,18 @@ private static void computeBranchType(BassName nm,Branch p)
       case ANNOTATION :
          p.setBranchType(BranchNodeType.ANNOTATION);
          break;
+      case FOAM_DOCUMENT :
+      case FOAM_DESCRIPTION :
+      case FOAM_OVERVIEW :
+      case FOAM_REQUIREMENTS :
+      case FOAM_FEATURES :
+      case FOAM_SCENARIO :
+      case FOAM_LIBRARY :
+      case FOAM_UI :
+      case FOAM_RESOURCE :
+      case FOAM_ARCHITECTURE :
+         p.setBranchType(BranchNodeType.SPECIFICATION);
+         break;
       default :
          p.setBranchType(BranchNodeType.CLASS);
          break;
@@ -673,6 +685,9 @@ private static class Branch extends BassTreeImpl {
          case ENUM :
             if (type == BranchNodeType.INTERFACE) branch_type = type;
             break;
+         case SPECIFICATION :
+            branch_type = type;
+            break;
          case NONE:
             break;
        }
@@ -695,6 +710,8 @@ private static class Branch extends BassTreeImpl {
             return BoardImage.getIcon("enum_expand");
          case ANNOTATION :
             return BoardImage.getIcon("annot_expand");
+         case SPECIFICATION :
+            return BoardImage.getIcon("specification");
          case NONE:
             break;
        }
@@ -718,6 +735,8 @@ private static class Branch extends BassTreeImpl {
             return BoardImage.getIcon("enum_collapse");
          case ANNOTATION :
             return BoardImage.getIcon("annot_collapse");
+         case SPECIFICATION :
+            return BoardImage.getIcon("specification");
          default:
             break;
        }

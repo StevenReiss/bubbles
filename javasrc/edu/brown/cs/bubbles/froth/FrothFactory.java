@@ -224,6 +224,7 @@ private final class FoamMessageHandler implements MintHandler {
    
    @Override public void receive(MintMessage msg,MintArguments args) {
       String cmd = args.getArgument(0);
+      BoardLog.logD("FROTH","Received from FOAM: " + msg.getText());
       Element xml = msg.getXml();
       IvyXmlWriter xw = new IvyXmlWriter();
       switch (cmd) {
@@ -234,7 +235,8 @@ private final class FoamMessageHandler implements MintHandler {
             BoardLog.logD("FROTH","Handle update " + file + " " +
                   type + " " + base);
             sync_manager.clearStatus();
-            froth_repo.reloadRepository();
+            BassFactory.reloadRepository(froth_repo);
+   //       froth_repo.reloadRepository();
             break;
          default :
             BoardLog.logE("FROTH","Unknown command from FOAM: " + cmd);
