@@ -297,7 +297,7 @@ private class FrothName extends BassNameBase {
     }
    
    @Override public Icon getDisplayIcon() {
-      return BoardImage.getIcon("spec-doc");
+      return BoardImage.getIcon("spec_doc");
     }
    
    @Override public BudaBubble createBubble() { 
