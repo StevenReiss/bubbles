@@ -1242,31 +1242,31 @@ interface BudaFileHandler extends EventListener {
 /**
  *      Invoked when the user does a SaveAll at the top level.
  **/
-   void handleSaveRequest();
+   default void handleSaveRequest()                     { }
 
-   void handleSaveDone();
+   default void handleSaveDone()                        { }
 
 /**
  *      Invoked when the user does a CommitAll at the top level.
  **/
-   void handleCommitRequest();
+   default void handleCommitRequest()                   { }
 
 /**
  *      Invoked periodically to ensure work is not lost.
  **/
-   void handleCheckpointRequest();
+   default void handleCheckpointRequest()               { }
 
 
 /**
  *      Invoked when the user attempts to exit.  If this returns false then the
  *      exit attempt will be aborted.
  **/
-   boolean handleQuitRequest();
+   default boolean handleQuitRequest()                  { return true; }
 
 /**
  *      Invoked when properties have changed.
  **/
-   void handlePropertyChange();
+   default void handlePropertyChange()                  { }
 
 }       // end of interface BudaFileHandler
 

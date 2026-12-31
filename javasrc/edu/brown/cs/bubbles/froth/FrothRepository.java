@@ -24,6 +24,8 @@ package edu.brown.cs.bubbles.froth;
 
 import java.awt.Point;
 import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -209,6 +211,7 @@ private FrothDocument getDocument(File f)
       try {
 	 String cnts = IvyFile.loadFile(f);
 	 fd.insertString(0,cnts,null);
+         fd.markClean();
        }
       catch (Exception e) {
 	 BoardLog.logE("FROTH","Problem reading " + f,e);
@@ -218,6 +221,34 @@ private FrothDocument getDocument(File f)
     }
 
    return fd;
+}
+
+
+void saveAll()
+{
+   FrothFactory ff = FrothFactory.getFactory();
+   for (Map.Entry<File,FrothDocument> ent : doc_files.entrySet()) {
+      File f = ent.getKey();
+      FrothDocument fd = ent.getValue();
+      if (fd.isDirty()) {
+         try {
+            String cnts = fd.getText(0,fd.getLength());
+            if (!cnts.endsWith("\n")) cnts += "\n";
+            try (FileWriter fw = new FileWriter(f)) {
+               fw.write(cnts);
+             }
+            catch (IOException e) {
+               BoardLog.logE("FROTH","Problem saving file " + f,e);
+             }
+            fd.markClean();
+            CommandArgs args = new CommandArgs("FILE",f.getPath());
+            ff.sendMessage("EDITED",args,null);
+          }
+         catch (BadLocationException e) {
+            BoardLog.logE("FROTH","Problem getting contents to save " + f,e);
+          }
+       }
+    }
 }
 
 
@@ -302,37 +333,36 @@ private class FrothName extends BassNameBase {
 
    @Override public BudaBubble createBubble() {
       BoardLog.logD("FROTH","Create bubble " + getLocalName());
-
+   
       String fnm = IvyXml.getAttrString(base_xml,"FILE");
       if (fnm == null) return null;
       File f = new File(fnm);
       RSyntaxDocument ta = null;
-
+   
       int indlvl = 2;
       switch (getNameType()) {
-	 case FOAM_FEATURES :
-	 case FOAM_REQUIREMENTS :
-	    indlvl = 1;
-	    // $FALL-THROUGH$
-	 case FOAM_ARCHITECTURE :
-	 case FOAM_DESCRIPTION :
-	 case FOAM_OVERVIEW :
-	    FrothDocument fd = getDocument(f);
-	    ta = fd;
-	    if (getLevel() >= indlvl) {
-	       int sl = IvyXml.getAttrInt(base_xml,"STARTLINE");
-	       int el = IvyXml.getAttrInt(base_xml,"ENDLINE");
-	       try {
-		  // might need ForthIndentContent here
-		  FrothSectionContent sc = new FrothSectionContent(fd,
-			sl,el);
-		  ta = new FrothSubDocument(fd,sc);
-		}
-	       catch (BadLocationException e) {
-		  BoardLog.logE("FROTH","Problem with section bounds",e);
-		}
-	       // create subsection
-	     }
+         case FOAM_FEATURES :
+         case FOAM_REQUIREMENTS :
+            indlvl = 1;
+            // $FALL-THROUGH$
+         case FOAM_ARCHITECTURE :
+         case FOAM_DESCRIPTION :
+         case FOAM_OVERVIEW :
+            FrothDocument fd = getDocument(f);
+            ta = fd;
+            if (getLevel() >= indlvl) {
+               int sl = IvyXml.getAttrInt(base_xml,"STARTLINE");
+               int el = IvyXml.getAttrInt(base_xml,"ENDLINE");
+               try {
+                  // might need ForthIndentContent here
+                  FrothSectionContent sc = new FrothSectionContent(fd,
+                        sl,el);
+                  ta = new FrothSubDocument(fd,sc);
+                }
+               catch (BadLocationException e) {
+                  BoardLog.logE("FROTH","Problem with section bounds",e);
+                }
+             }
        }
       if (ta == null) return null;
       FrothMDEditor me = new FrothMDEditor(ta);

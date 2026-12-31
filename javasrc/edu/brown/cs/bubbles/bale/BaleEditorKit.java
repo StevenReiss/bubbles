@@ -2207,9 +2207,9 @@ private static class SaveAllAction extends AbstractAction {
       BudaRoot br = BudaRoot.findBudaRoot(target);
       if (br == null) return;
       BoardMetrics.noteCommand("BALE","SaveAll");
-
+   
       SaveAllRun sar = new SaveAllRun(br);
-
+   
       // sar.run();
       BoardThreadPool.start(sar);
     }

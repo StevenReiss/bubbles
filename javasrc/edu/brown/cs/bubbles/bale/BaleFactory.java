@@ -964,11 +964,6 @@ BaleDocumentIde getDocument(String proj,File f,boolean lcl)
    }
 }
 
-
-@Override public void handleSaveDone()                          { }
-
-
-
 @Override public void handleCommitRequest()
 {
    Collection<BaleDocumentIde> docs;

@@ -575,7 +575,7 @@ private static class SearchProblemFlags implements BassFlagger, BumpProblemHandl
    SearchProblemFlags() {
       flag_map = null;
       BumpClient.getBump().addProblemHandler(null,this);
-      BassFactory.getFactory().addFlagChecker(this);
+      BassFactory.addFlagChecker(this);
     }
 
    @Override public synchronized BassFlag getFlagForName(BassName bnm,String nm) {

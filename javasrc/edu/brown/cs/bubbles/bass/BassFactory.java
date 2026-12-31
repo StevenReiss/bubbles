@@ -466,9 +466,10 @@ public String findProjectForFile(File f)
 /*                                                                              */
 /********************************************************************************/
 
-public void addFlagChecker(BassFlagger bf)
+public static void addFlagChecker(BassFlagger flg)
 {
-   flag_checkers.add(bf);
+   BassFactory bf = getFactory();
+   bf.flag_checkers.add(flg);
 }
 
 

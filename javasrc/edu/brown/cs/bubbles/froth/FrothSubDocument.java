@@ -79,6 +79,8 @@ private void initializeElements()
     }
 }
 
+
+
 /********************************************************************************/
 /*                                                                              */
 /*      Synchronize the documents                                               */

@@ -34,11 +34,13 @@ import java.util.TreeSet;
 
 import javax.swing.AbstractAction;
 import javax.swing.Action;
+import javax.swing.Icon;
 import javax.swing.JPopupMenu;
 
 import org.w3c.dom.Element;
 
 import edu.brown.cs.bubbles.bass.BassConstants.BassFlag;
+import edu.brown.cs.bubbles.board.BoardImage;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.bump.BumpClient;
@@ -58,6 +60,9 @@ class FrothSyncManager implements FrothConstants
 private Map<String,DocumentInfo> doc_map;
 private Map<File,DocumentStatus> doc_status;
 private boolean update_status;
+
+private static UpdateFlag needs_update_flag = new UpdateFlag("warning_overlay",10);
+private static UpdateFlag needs_back_flag = new UpdateFlag("error_overlay",20);
 
 
 /********************************************************************************/
@@ -186,8 +191,6 @@ private void updateStatus()
       if (dsts.getStatus().equals("EMPTY")) continue;
       DocumentInfo di = doc_map.get(dsts.getType());
       if (di == null) continue;
-     
-      
     }
    doc_status = rslt;
 }
@@ -210,9 +213,20 @@ BassFlag getFlagForName(File file,String name)
    DocumentStatus ds = doc_status.get(file);
    if (ds == null) return null;
    
-   // get status 
+   BassFlag flag = null;
+   String upsts = ds.getUpdateStatus();
+   switch (upsts) {
+      case "NEEDS_UPDATE" :
+         flag = needs_update_flag;
+         break;
+      case "NEEDS_BACK_UPDATE" :
+         flag = needs_back_flag;
+         break;
+      case "UP_TO_DATE" :
+         break;
+    }
    
-   return null;
+   return flag;
 }
 
 
@@ -415,9 +429,33 @@ private class DocumentStatus {
       return IvyXml.getAttrString(base_xml,"TYPE");
     }
    
+   String getUpdateStatus() {
+      return IvyXml.getAttrString(base_xml,"UPDATE");
+    }
+   
 }       // end of inner class DocumentStatus
 
 
+/********************************************************************************/
+/*                                                                              */
+/*      Flags for marking out-of-date items                                     */
+/*                                                                              */
+/********************************************************************************/
+
+private static class UpdateFlag implements BassFlag {
+   
+   private Icon overlay_icon;
+   private int flag_priority;
+   
+   UpdateFlag(String icn,int pri) {
+      overlay_icon = BoardImage.getIcon(icn);
+      flag_priority = pri;
+    }
+   
+   @Override public Icon getOverlayIcon()               { return overlay_icon; }
+   @Override public int getPriority()                   { return flag_priority; }
+   
+}       // end of inner class UpdateFlag
 
 
 }       // end of class ForthSyncManager

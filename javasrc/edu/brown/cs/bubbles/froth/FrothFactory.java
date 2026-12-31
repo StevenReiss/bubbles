@@ -30,6 +30,7 @@ import edu.brown.cs.bubbles.board.BoardSetup;
 import edu.brown.cs.bubbles.board.BoardConstants.BoardLanguage;
 import edu.brown.cs.bubbles.buda.BudaConstants;
 import edu.brown.cs.bubbles.buda.BudaRoot;
+import edu.brown.cs.bubbles.buda.BudaConstants.BudaFileHandler;
 import edu.brown.cs.ivy.file.IvyLog;
 import edu.brown.cs.ivy.mint.MintArguments;
 import edu.brown.cs.ivy.mint.MintConstants;
@@ -90,6 +91,9 @@ private FrothFactory()
          BudaConstants.SearchType.SEARCH_CODE,froth_repo);
    BassFactory.registerRepository(
          BudaConstants.SearchType.SEARCH_EXPLORER,froth_repo); 
+   BassFactory.addFlagChecker(froth_repo);
+   
+   BudaRoot.addFileHandler(new FrothFileHandler());
 }
 
 
@@ -202,6 +206,26 @@ private String getMessage(String typ,CommandArgs args,String cnts)
    return buf.toString();
 }
 
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Handle file requests                                                    */
+/*                                                                              */
+/********************************************************************************/
+
+private final class FrothFileHandler implements BudaFileHandler {
+   
+   @Override public void handleSaveRequest() {
+      froth_repo.saveAll();
+    }
+   
+   @Override public void handleCommitRequest() {
+      froth_repo.saveAll();
+    }
+   
+}       // end of inner class FrothFileHanlder
+ 
 
 
 /********************************************************************************/

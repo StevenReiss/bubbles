@@ -53,7 +53,6 @@ class FrothMDEditor extends BudaBubble implements FrothConstants
 private RSyntaxTextArea text_area;
 
 
-
 /********************************************************************************/
 /*                                                                              */
 /*      Constructors                                                            */
