@@ -249,6 +249,8 @@ void saveAll()
           }
        }
     }
+   
+  ff.sendMessage("COMMIT",null,null);
 }
 
 

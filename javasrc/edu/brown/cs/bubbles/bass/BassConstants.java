@@ -113,6 +113,7 @@ enum BassNameType {
    FOAM_UI,
    FOAM_RESOURCE,
    FOAM_ARCHITECTURE,
+   FOAM_USAGE,
    
    VIRTUAL_FILE,
    VIRTUAL_CODE,

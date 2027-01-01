@@ -339,6 +339,7 @@ private class DocumentInfo {
       return IvyXml.getAttrString(base_xml,"TYPE"); 
     }
    
+   @SuppressWarnings("unused")
    File getFile() {
       BoardSetup bs = BoardSetup.getSetup();
       File ws = new File(bs.getDefaultWorkspace());
@@ -409,6 +410,7 @@ private class DocumentStatus {
       return IvyXml.getAttrString(base_xml,"FILE");
     }
    
+   @SuppressWarnings("unused")
    String getFromDocument() {
       return IvyXml.getAttrString(base_xml,"FROM");
     }
@@ -417,6 +419,7 @@ private class DocumentStatus {
       return IvyXml.getAttrLong(base_xml,"TIME");
     }
    
+   @SuppressWarnings("unused")
    long getModifiedTime() {
       return IvyXml.getAttrLong(base_xml,"MODIFIED",0);
     }
