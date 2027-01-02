@@ -656,7 +656,7 @@ private class NewFileAction extends AbstractAction {
       newFile();
     }
 
-} // end of class NewFileAction
+}       // end of class NewFileAction
 
 
 

@@ -25,8 +25,10 @@ package edu.brown.cs.bubbles.froth;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 
+import javax.swing.AbstractAction;
 import javax.swing.JPanel;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.PlainDocument;
@@ -39,6 +41,9 @@ import edu.brown.cs.bubbles.board.BoardFont;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardProperties;
 import edu.brown.cs.bubbles.buda.BudaBubble;
+import edu.brown.cs.bubbles.buda.BudaRoot;
+import edu.brown.cs.ivy.swing.SwingKey;
+import edu.brown.cs.ivy.swing.SwingText;
 
 class FrothMDEditor extends BudaBubble implements FrothConstants
 {
@@ -152,9 +157,63 @@ private class FrothEditorPane extends RSyntaxTextArea {
       
       setOpaque(false);
       
-      // add local actions for GOTO def/GOTO ref/...
+      SwingText.fixKeyBindings(this);
+      
+      AbstractAction saveallaction = new SaveAction();
+      AbstractAction gotodef = new GotoAction(true);
+      AbstractAction gotoref = new GotoAction(false);
+      SwingKey.registerKeyAction("FROTH",this,saveallaction,"menu S");
+      SwingKey.registerKeyAction("FROTH",this,gotodef,"F3");
+      SwingKey.registerKeyAction("FROTH",this,gotoref,"F4");
     }
+   
 }       // end of inner class FrothEditorPane
+
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Actions                                                                 */
+/*                                                                              */
+/********************************************************************************/
+
+private class SaveAction extends AbstractAction {
+   
+   private static final long serialVersionUID = 1;
+   
+   SaveAction() {
+      super("Save All Files");
+    }
+   
+   @Override public void actionPerformed(ActionEvent e) {
+      BudaRoot br = BudaRoot.findBudaRoot(FrothMDEditor.this);
+      br.handleSaveAllRequest();
+    }
+   
+}       // end of class SaveAction
+
+
+
+private class GotoAction extends AbstractAction {
+   
+   private boolean def_only; 
+   
+   private static final long serialVersionUID = 1;
+   
+   GotoAction(boolean def) {
+      super("Go to " + (def ? "Definition" : "References"));
+      def_only = def;
+    }
+   
+   @Override public void actionPerformed(ActionEvent e) {
+      BoardLog.logD("FROTH","LINKS action " + def_only);
+      // need to get line number in editor
+      // send LINK request to FOAM, get results
+      // create a list of BumpLocations
+      // create a bubble stack for these
+    }
+   
+}       // end of class GotoAction
 
 
 
